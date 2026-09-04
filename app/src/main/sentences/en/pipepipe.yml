@@ -1,0 +1,35 @@
+search:
+  - search (for)? .query. on pipepipe
+  - search (for)? .query. on youtube
+  - look up .query. on pipepipe
+  - find (a|the)? video (of|about)? .query. on pipepipe
+
+open_subscriptions:
+  - open (the)? subscriptions (on pipepipe)?
+  - show (the)? subscriptions (on pipepipe)?
+  - open (the)? (subscription)? feed (on pipepipe)?
+
+play_subscriptions:
+  - play (all)? subscriptions (on pipepipe)?
+  - start (all)? subscriptions (on pipepipe)?
+  - listen to (all)? subscriptions (on pipepipe)?
+  - play (the)? (subscription)? feed (on pipepipe)?
+
+skip:
+  - skip (the|this)? video
+  - next video
+  - next track
+
+rewind:
+  - rewind (the)? video
+  - previous video
+  - go back (in playback)?
+
+pause:
+  - pause (the)? video
+  - stop (the)? video
+
+resume:
+  - resume (the)? video
+  - continue (the)? video
+  - unpause (the)? video

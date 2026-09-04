@@ -1,12 +1,28 @@
 name: Build and create release
-on: workflow_dispatch
+
+on:
+  push:
+    branches:
+      - '**'
+    tags-ignore:
+      - 'v*'
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+      - 'fastlane/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Java JDK
         uses: actions/setup-java@v4
@@ -15,57 +31,101 @@ jobs:
           distribution: "temurin"
           cache: 'gradle'
 
-      - name: Extract version and version code
+      - name: Calculate incremental version and code
+        id: versioning
         run: |
-          echo "VERSION=$(sed -nE 's~versionName ?= ?\"(.*)\"~\1~p' app/build.gradle.kts | tr -d ' ' )" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=$(sed -nE 's~versionCode ?= ?(.*)~\1~p' app/build.gradle.kts | tr -d ' ' )" >> "$GITHUB_ENV"
+          # Fetch all tags so we know past versions
+          git fetch --tags --force 2>/dev/null || true
 
-      - name: Prepare changelog
-        env:
-          VERSION_CODE: ${{ env.VERSION_CODE }}
-        run: |
-          CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/$VERSION_CODE.txt"
-          if [ -f "$CHANGELOG_FILE" ]; then
-            cp "$CHANGELOG_FILE" "__changelog_file__";
-            sed -Ei 's/^([a-zA-Z0-9 ]+):$/### \1/g' "__changelog_file__";
-            sed -i 's/•/-/g' "__changelog_file__";
+          # Extract base version from app/build.gradle.kts (e.g. 4.1)
+          BASE_VERSION=$(grep -oE 'versionName.*".*"' app/build.gradle.kts | grep -oE '[0-9]+(\.[0-9]+)+' | tail -n 1)
+          if [ -z "$BASE_VERSION" ]; then
+            BASE_VERSION="4.1"
+          fi
+
+          BASE_CODE=$(grep -oE 'versionCode.*' app/build.gradle.kts | grep -oE '[0-9]+' | tail -n 1)
+          if [ -z "$BASE_CODE" ]; then
+            BASE_CODE="18"
+          fi
+
+          echo "Base Version: $BASE_VERSION"
+          echo "Base Code: $BASE_CODE"
+
+          # Search for highest existing patch among tags matching v<BASE_VERSION>.*
+          HIGHEST_PATCH=$(git tag -l "v${BASE_VERSION}.*" | sed -nE "s~^v${BASE_VERSION}\.([0-9]+)$~\1~p" | sort -n | tail -n 1)
+          echo "Highest existing patch tag: $HIGHEST_PATCH"
+
+          RUN_NUM="${{ github.run_number }}"
+
+          if [ -z "$HIGHEST_PATCH" ]; then
+            NEXT_PATCH="$RUN_NUM"
           else
-            echo "Did not find changelog file";
-            touch "__changelog_file__";
-          fi;
+            CANDIDATE=$((HIGHEST_PATCH + 1))
+            if [ "$CANDIDATE" -gt "$RUN_NUM" ]; then
+              NEXT_PATCH="$NEXT_CANDIDATE"
+            else
+              NEXT_PATCH="$RUN_NUM"
+            fi
+          fi
 
-      - name: Extract apksigner paths
-        run: |
-          BUILD_TOOLS_PATH="$("$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list_installed | grep build-tools/ | tail -n 1 | sed -nE 's~^.*(build-tools/[^ \t]+).*$~\1~p')"
-          echo "APKSIGNER=$ANDROID_HOME/$BUILD_TOOLS_PATH/apksigner" >> $GITHUB_ENV
+          NEW_VERSION="${BASE_VERSION}.${NEXT_PATCH}"
+          TAG_NAME="v${NEW_VERSION}"
+          NEW_VERSION_CODE=$(( BASE_CODE * 1000 + NEXT_PATCH ))
 
-      - name: Print some information
-        env:
-          VERSION: ${{ env.VERSION }}
-          VERSION_CODE: ${{ env.VERSION_CODE }}
-          APKSIGNER: ${{ env.APKSIGNER }}
+          echo "VERSION=$NEW_VERSION" >> "$GITHUB_ENV"
+          echo "TAG_NAME=$TAG_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$NEW_VERSION_CODE" >> "$GITHUB_ENV"
+
+          echo "### 🚀 Versione Release Calcolata" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Tag / Versione:** \`$TAG_NAME\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Version Code:** \`$NEW_VERSION_CODE\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Run Number:** \`$RUN_NUM\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prepare release changelog
         run: |
-          echo "Version: $VERSION" >> "$GITHUB_STEP_SUMMARY"
-          echo "Version code: $VERSION_CODE" >> "$GITHUB_STEP_SUMMARY"
-          echo "Build directory: $BUILD_DIR" >> "$GITHUB_STEP_SUMMARY"
-          echo "Android home: $ANDROID_HOME" >> "$GITHUB_STEP_SUMMARY"
-          echo "Chosen apksigner: $APKSIGNER" >> "$GITHUB_STEP_SUMMARY"
-          echo "Available Android build-tools:" "$(ls "$ANDROID_HOME/build-tools/" | xargs)" >> "$GITHUB_STEP_SUMMARY"
-          echo >> "$GITHUB_STEP_SUMMARY"
-          echo "Changelog:" >> "$GITHUB_STEP_SUMMARY"
-          cat "__changelog_file__" >> "$GITHUB_STEP_SUMMARY"
+          PREV_TAG=$(git tag -l "v*" --sort=-v:refname | grep -v "^${{ env.TAG_NAME }}$" | head -n 1 || echo "")
+          echo "### 🚀 Dicio Release ${{ env.TAG_NAME }}" > __changelog_file__
+          echo "" >> __changelog_file__
+          echo "- **Branch:** \`${{ github.ref_name }}\`" >> __changelog_file__
+          echo "- **Commit:** [\`${{ github.sha }}\`](https://github.com/${{ github.repository }}/commit/${{ github.sha }})" >> __changelog_file__
+          echo "- **Data Build:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> __changelog_file__
+          echo "" >> __changelog_file__
+          echo "#### 📝 Note di rilascio e modifiche:" >> __changelog_file__
+          if [ -n "$PREV_TAG" ]; then
+            echo "*Modifiche rispetto a $PREV_TAG:*" >> __changelog_file__
+            git log "${PREV_TAG}..HEAD" --pretty=format:"- %s (%h by @%an)" >> __changelog_file__ || true
+          else
+            git log -n 5 --pretty=format:"- %s (%h by @%an)" >> __changelog_file__ || true
+          fi
+          echo "" >> __changelog_file__
+
+      - name: Extract apksigner path
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "Error: apksigner not found in $ANDROID_HOME/build-tools"
+            exit 1
+          fi
+          echo "Found apksigner at: $APKSIGNER"
+          echo "APKSIGNER=$APKSIGNER" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        run: |
+          ./gradlew testDebugUnitTest --stacktrace
 
       - name: Build release APK
-        run: ./gradlew assembleRelease --stacktrace
-
-      - name: Move APK to folder for upload
-        env:
-          VERSION: ${{ env.VERSION }}
         run: |
-          mkdir apks
-          mv "app/build/outputs/apk/release/app-release-unsigned.apk" "./apks/Dicio_${VERSION}.apk"
+          ./gradlew assembleRelease \
+            -PcustomVersionName="${{ env.VERSION }}" \
+            -PcustomVersionCode="${{ env.VERSION_CODE }}" \
+            --stacktrace
 
-      - name: Sign APKs
+      - name: Prepare APK for signing
+        run: |
+          mkdir -p apks
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "./apks/Dicio_${{ env.VERSION }}.apk"
+
+      - name: Sign APK (Secret-Aware with Fork Fallback)
         env:
           KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
@@ -73,33 +133,42 @@ jobs:
           VERSION: ${{ env.VERSION }}
           APKSIGNER: ${{ env.APKSIGNER }}
         run: |
-          openssl base64 -A -d -out keystore.jks <<< "$KEYSTORE_BASE64"
-          "$APKSIGNER" sign --ks ./keystore.jks --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" "./apks/Dicio_${VERSION}.apk"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "Signing with repository secret keystore..."
+            openssl base64 -A -d -out keystore.jks <<< "$KEYSTORE_BASE64"
+            "$APKSIGNER" sign --ks ./keystore.jks --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" "./apks/Dicio_${VERSION}.apk"
+          else
+            echo "Repository signing secrets not found. Generating self-signed release keystore for fork..."
+            keytool -genkeypair -v \
+              -keystore ./keystore.jks \
+              -alias dicio_fork \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass dicio_release_key \
+              -keypass dicio_release_key \
+              -dname "CN=Dicio Fork, OU=Release, O=OpenSource, L=Unknown, S=Unknown, C=IT"
+            "$APKSIGNER" sign --ks ./keystore.jks --ks-key-alias "dicio_fork" --ks-pass "pass:dicio_release_key" "./apks/Dicio_${VERSION}.apk"
+          fi
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v6
-        with:
-          name: apks
-          path: apks
+          echo "Verifying signed APK..."
+          "$APKSIGNER" verify --verbose "./apks/Dicio_${VERSION}.apk"
 
-      - name: Make sure not to overwrite the APKs of a release that was already released
-        id: get_release
-        uses: joutvhu/get-release@v1
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: v${{ env.VERSION }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: Dicio_${{ env.VERSION }}.apk
+          path: apks/Dicio_${{ env.VERSION }}.apk
 
-      - name: Create draft release
-        id: create_release
-        # if the release exists and is a draft, or the release does not exists,
-        # proceed with uploading/overwriting artifacts
-        if: ${{ (steps.get_release.outputs.draft == 'true') || (steps.get_release.outputs.draft == '') }}
-        uses: softprops/action-gh-release@v1
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ env.VERSION }}
-          name: v${{ env.VERSION }}
+          tag_name: ${{ env.TAG_NAME }}
+          name: "Dicio ${{ env.TAG_NAME }}"
           body_path: __changelog_file__
-          draft: true
+          draft: false
+          prerelease: false
           files: |
             apks/Dicio_${{ env.VERSION }}.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

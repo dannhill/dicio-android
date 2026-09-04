@@ -1,0 +1,43 @@
+search:
+  - cerca|trova .query. su pipepipe
+  - cerca|trova .query. su (pai pai|pipe pipe|paipe paipe)
+  - cerca|trova su pipepipe .query.
+  - cerca|trova su (pai pai|pipe pipe|paipe paipe) .query.
+  - cerca|trova (un|dei|i)? video (di|su)? .query. su pipepipe
+  - cerca|trova (un|dei|i)? video (di|su)? .query. su (pai pai|pipe pipe|paipe paipe)
+  - cerca|trova .query. su youtube
+
+open_subscriptions:
+  - apri|mostra|vedi (le)? iscrizioni (su pipepipe)?
+  - apri|mostra|vedi (il|i)? feed (delle iscrizioni)? (su pipepipe)?
+  - vai alle iscrizioni (su pipepipe)?
+
+play_subscriptions:
+  - riproduci|avvia (tutte le)? iscrizioni (su pipepipe)?
+  - ascolta (tutte le)? iscrizioni (su pipepipe)?
+  - metti in riproduzione (i video delle|le)? iscrizioni (su pipepipe)?
+  - riproduci|avvia (tutto il|il)? feed (delle iscrizioni)? (su pipepipe)?
+
+skip:
+  - skippa|salta (il|questo)? video (su pipepipe)?
+  - passa al (video|prossimo video|brano) successivo
+  - prossimo video
+  - video successivo
+
+rewind:
+  - torna indietro nella riproduzione (del video)?
+  - torna indietro col video
+  - riavvolgi (il video)?
+  - video precedente
+  - traccia precedente
+  - vai indietro col video
+
+pause:
+  - ferma|stoppa (il)? video (su pipepipe)?
+  - metti in pausa (il)? video (su pipepipe)?
+  - pausa video
+
+resume:
+  - riprendi|continua (il)? video (su pipepipe)?
+  - fai ripartire (il)? video (su pipepipe)?
+  - togli dalla pausa (il)? video

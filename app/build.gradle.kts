@@ -33,8 +33,8 @@ android {
         applicationId = "org.stypox.dicio"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 18
-        versionName = "4.1"
+        versionCode = (project.findProperty("customVersionCode") as? String)?.toIntOrNull() ?: 18
+        versionName = (project.findProperty("customVersionName") as? String) ?: "4.1"
         testInstrumentationRunner = "org.stypox.dicio.CustomTestRunner"
 
         vectorDrawables.useSupportLibrary = true

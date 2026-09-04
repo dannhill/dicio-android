@@ -242,4 +242,15 @@
     <string name="failed_to_copy">Impossibile copiare negli appunti</string>
     <string name="skill_translation_auto">Auto</string>
     <string name="skill_search_duckduckgo_recaptcha">DuckDuckGo non ha fornito risultati: richiede la risoluzione di un Captcha</string>
+
+    <string name="skill_name_pipepipe">PipePipe</string>
+    <string name="skill_sentence_example_pipepipe">Cerca Linux su PipePipe</string>
+    <string name="skill_pipepipe_searching">Cerco %1$s su PipePipe</string>
+    <string name="skill_pipepipe_subscriptions_opened">Apro le iscrizioni su PipePipe</string>
+    <string name="skill_pipepipe_subscriptions_playing">Avvio tutte le iscrizioni su PipePipe</string>
+    <string name="skill_pipepipe_skipped">Prossimo video</string>
+    <string name="skill_pipepipe_rewound">Riavvolgo il video</string>
+    <string name="skill_pipepipe_paused">Video in pausa</string>
+    <string name="skill_pipepipe_resumed">Riprendo il video</string>
+    <string name="accessibility_service_description">Consente a Dicio di interagire con PipePipe per aprire le iscrizioni e riprodurre i video a mani libere.</string>
 </resources>

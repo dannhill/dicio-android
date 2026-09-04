@@ -45,6 +45,20 @@ skills:
       - id: previous
       - id: next
 
+  - id: pipepipe
+    specificity: high
+    sentences:
+      - id: search
+        captures:
+          - id: query
+            type: string
+      - id: open_subscriptions
+      - id: play_subscriptions
+      - id: skip
+      - id: rewind
+      - id: pause
+      - id: resume
+
   - id: joke
     specificity: high
     sentences:

@@ -278,4 +278,15 @@
     <string name="about_privacy_title">Privacy policy</string>
     <string name="about_privacy_description">Dicio connects to external services only when a skill is expected to do so, or to download machine learning models during setup. All speech processing is performed locally on-device, and most skills can be used offline.</string>
     <string name="about_privacy_link" translatable="false">https://stypox.org/dicio-privacy-policy.html</string>
+
+    <string name="skill_name_pipepipe">PipePipe</string>
+    <string name="skill_sentence_example_pipepipe">Search Linux on PipePipe</string>
+    <string name="skill_pipepipe_searching">Searching for %1$s on PipePipe</string>
+    <string name="skill_pipepipe_subscriptions_opened">Opening subscriptions on PipePipe</string>
+    <string name="skill_pipepipe_subscriptions_playing">Playing all subscriptions on PipePipe</string>
+    <string name="skill_pipepipe_skipped">Skipped video</string>
+    <string name="skill_pipepipe_rewound">Rewinding video</string>
+    <string name="skill_pipepipe_paused">Video paused</string>
+    <string name="skill_pipepipe_resumed">Video resumed</string>
+    <string name="accessibility_service_description">Enables Dicio to interact with PipePipe to open subscriptions and play all feed videos automatically.</string>
 </resources>
