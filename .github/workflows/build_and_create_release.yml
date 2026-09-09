@@ -62,7 +62,7 @@ jobs:
           else
             CANDIDATE=$((HIGHEST_PATCH + 1))
             if [ "$CANDIDATE" -gt "$RUN_NUM" ]; then
-              NEXT_PATCH="$NEXT_CANDIDATE"
+              NEXT_PATCH="$CANDIDATE"
             else
               NEXT_PATCH="$RUN_NUM"
             fi
@@ -138,7 +138,10 @@ jobs:
             openssl base64 -A -d -out keystore.jks <<< "$KEYSTORE_BASE64"
             "$APKSIGNER" sign --ks ./keystore.jks --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" "./apks/Dicio_${VERSION}.apk"
           else
-            echo "Repository signing secrets not found. Generating self-signed release keystore for fork..."
+            echo "::warning::Repository signing secrets not found: generating a throwaway self-signed keystore."
+            echo "::warning::Every build signed this way gets a DIFFERENT key, so the APK cannot be installed"
+            echo "::warning::over a previous one. Set SIGNING_KEYSTORE_BASE64, SIGNING_KEY_ALIAS and"
+            echo "::warning::SIGNING_KEYSTORE_PASSWORD to get stable, upgradable builds."
             keytool -genkeypair -v \
               -keystore ./keystore.jks \
               -alias dicio_fork \

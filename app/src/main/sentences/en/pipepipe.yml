@@ -12,8 +12,12 @@ open_subscriptions:
 play_subscriptions:
   - play (all)? subscriptions (on pipepipe)?
   - start (all)? subscriptions (on pipepipe)?
-  - listen to (all)? subscriptions (on pipepipe)?
   - play (the)? (subscription)? feed (on pipepipe)?
+
+listen_subscriptions:
+  - listen to (all)? subscriptions (on pipepipe)?
+  - listen to (the)? (subscription)? feed (on pipepipe)?
+  - play (all)? subscriptions in (the)? background (on pipepipe)?
 
 skip:
   - skip (the|this)? video

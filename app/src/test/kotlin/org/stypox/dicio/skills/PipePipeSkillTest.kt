@@ -54,6 +54,20 @@ class PipePipeSkillTest : StringSpec({
         result.shouldBeInstanceOf<Sentences.Pipepipe.PlaySubscriptions>()
     }
 
+    "recognizes listen to subscriptions as a separate background intent" {
+        val input = "ascolta tutte le iscrizioni"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.ListenSubscriptions>()
+    }
+
+    "recognizes putting the subscriptions in the background" {
+        val input = "metti le iscrizioni in sottofondo"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.ListenSubscriptions>()
+    }
+
     "recognizes skip video" {
         val input = "skippa il video"
         val ctx = createContext(input)

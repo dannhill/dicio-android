@@ -248,6 +248,17 @@
     <string name="skill_pipepipe_searching">Cerco %1$s su PipePipe</string>
     <string name="skill_pipepipe_subscriptions_opened">Apro le iscrizioni su PipePipe</string>
     <string name="skill_pipepipe_subscriptions_playing">Avvio tutte le iscrizioni su PipePipe</string>
+    <string name="skill_pipepipe_subscriptions_listening">Ascolto tutte le iscrizioni in sottofondo</string>
+    <string name="skill_pipepipe_opening">Apro PipePipe</string>
+    <string name="skill_pipepipe_accessibility_disabled">Il servizio di accessibilità di Dicio non è attivo, non posso avviare le iscrizioni</string>
+    <string name="skill_pipepipe_accessibility_disabled_hint">Attivalo in Impostazioni → Accessibilità → Dicio. Se l\'interruttore è disattivato, apri prima Impostazioni → App → Dicio → ⋮ → Consenti impostazioni con restrizioni.</string>
+    <string name="skill_pipepipe_open_accessibility_settings">Apri le impostazioni di accessibilità</string>
+    <string name="skill_pipepipe_play_failed">Ho aperto PipePipe ma non ho trovato il pulsante di riproduzione</string>
+    <string name="skill_pipepipe_open_failed">Ho aperto PipePipe ma non sono riuscito ad aprire le iscrizioni</string>
+    <string name="skill_pipepipe_app_not_foreground">PipePipe non è mai passato in primo piano</string>
+    <string name="skill_pipepipe_report_title">Report schermata PipePipe</string>
+    <string name="skill_pipepipe_copy_report">Copia il report</string>
+    <string name="skill_pipepipe_share_report">Condividi il report</string>
     <string name="skill_pipepipe_skipped">Prossimo video</string>
     <string name="skill_pipepipe_rewound">Riavvolgo il video</string>
     <string name="skill_pipepipe_paused">Video in pausa</string>

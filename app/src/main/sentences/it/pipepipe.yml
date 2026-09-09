@@ -14,9 +14,14 @@ open_subscriptions:
 
 play_subscriptions:
   - riproduci|avvia (tutte le)? iscrizioni (su pipepipe)?
-  - ascolta (tutte le)? iscrizioni (su pipepipe)?
   - metti in riproduzione (i video delle|le)? iscrizioni (su pipepipe)?
   - riproduci|avvia (tutto il|il)? feed (delle iscrizioni)? (su pipepipe)?
+
+listen_subscriptions:
+  - ascolta (tutte le)? iscrizioni (su pipepipe)?
+  - ascolta (tutto il|il)? feed (delle iscrizioni)? (su pipepipe)?
+  - metti (tutte le|le)? iscrizioni in (sottofondo|background) (su pipepipe)?
+  - riproduci|avvia (tutte le)? iscrizioni in (sottofondo|background) (su pipepipe)?
 
 skip:
   - skippa|salta (il|questo)? video (su pipepipe)?

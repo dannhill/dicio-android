@@ -284,6 +284,17 @@
     <string name="skill_pipepipe_searching">Searching for %1$s on PipePipe</string>
     <string name="skill_pipepipe_subscriptions_opened">Opening subscriptions on PipePipe</string>
     <string name="skill_pipepipe_subscriptions_playing">Playing all subscriptions on PipePipe</string>
+    <string name="skill_pipepipe_subscriptions_listening">Playing all subscriptions in the background</string>
+    <string name="skill_pipepipe_opening">Opening PipePipe</string>
+    <string name="skill_pipepipe_accessibility_disabled">Dicio\'s accessibility service is off, so I cannot start the subscriptions</string>
+    <string name="skill_pipepipe_accessibility_disabled_hint">Turn it on under Settings → Accessibility → Dicio. If the switch is greyed out, first open Settings → Apps → Dicio → ⋮ → Allow restricted settings.</string>
+    <string name="skill_pipepipe_open_accessibility_settings">Open accessibility settings</string>
+    <string name="skill_pipepipe_play_failed">I opened PipePipe but could not find the play button</string>
+    <string name="skill_pipepipe_open_failed">I opened PipePipe but could not reach the subscriptions</string>
+    <string name="skill_pipepipe_app_not_foreground">PipePipe never came to the foreground</string>
+    <string name="skill_pipepipe_report_title">PipePipe screen report</string>
+    <string name="skill_pipepipe_copy_report">Copy report</string>
+    <string name="skill_pipepipe_share_report">Share report</string>
     <string name="skill_pipepipe_skipped">Skipped video</string>
     <string name="skill_pipepipe_rewound">Rewinding video</string>
     <string name="skill_pipepipe_paused">Video paused</string>

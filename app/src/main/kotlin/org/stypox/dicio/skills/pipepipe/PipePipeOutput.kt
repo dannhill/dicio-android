@@ -1,8 +1,24 @@
 package org.stypox.dicio.skills.pipepipe
 
+import android.content.Intent
+import android.provider.Settings
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import org.dicio.skill.context.SkillContext
 import org.stypox.dicio.R
+import org.stypox.dicio.io.graphical.Body
+import org.stypox.dicio.io.graphical.Headline
 import org.stypox.dicio.io.graphical.HeadlineSpeechSkillOutput
+import org.stypox.dicio.util.ShareUtils
 import org.stypox.dicio.util.getString
 
 sealed interface PipePipeOutput : HeadlineSpeechSkillOutput {
@@ -20,6 +36,81 @@ sealed interface PipePipeOutput : HeadlineSpeechSkillOutput {
     object SubscriptionsPlaying : PipePipeOutput {
         override fun getSpeechOutput(ctx: SkillContext): String =
             ctx.getString(R.string.skill_pipepipe_subscriptions_playing)
+    }
+
+    object SubscriptionsListening : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_subscriptions_listening)
+    }
+
+    /**
+     * The accessibility service is not running, so nothing can be automated. On Android 13+ (and
+     * therefore on GrapheneOS) a sideloaded app also needs "Allow restricted settings" before its
+     * accessibility toggle can be turned on at all, hence the explicit hint and shortcut.
+     */
+    object AccessibilityServiceDisabled : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_accessibility_disabled)
+
+        @Composable
+        override fun GraphicalOutput(ctx: SkillContext) {
+            val context = LocalContext.current
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Headline(text = getSpeechOutput(ctx))
+                Body(text = ctx.getString(R.string.skill_pipepipe_accessibility_disabled_hint))
+                TextButton(
+                    onClick = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(text = ctx.getString(R.string.skill_pipepipe_open_accessibility_settings))
+                }
+            }
+        }
+    }
+
+    /**
+     * PipePipe was opened but the automation could not complete. [snapshot] describes what was on
+     * screen instead and can be shared, which is the only way to correct the selectors when no
+     * device is attached to a computer.
+     */
+    data class AutomationFailed(
+        @StringRes private val messageRes: Int,
+        private val snapshot: String,
+    ) : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String = ctx.getString(messageRes)
+
+        @Composable
+        override fun GraphicalOutput(ctx: SkillContext) {
+            val context = LocalContext.current
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Headline(text = getSpeechOutput(ctx))
+                Body(text = snapshot)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    TextButton(onClick = { ShareUtils.copyToClipboard(context, snapshot) }) {
+                        Text(text = ctx.getString(R.string.skill_pipepipe_copy_report))
+                    }
+                    TextButton(
+                        onClick = {
+                            ShareUtils.shareText(
+                                context,
+                                ctx.getString(R.string.skill_pipepipe_report_title),
+                                snapshot,
+                            )
+                        },
+                    ) {
+                        Text(text = ctx.getString(R.string.skill_pipepipe_share_report))
+                    }
+                }
+            }
+        }
     }
 
     object Skipped : PipePipeOutput {
