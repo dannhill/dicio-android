@@ -52,9 +52,14 @@ skills:
         captures:
           - id: query
             type: string
+      - id: play_search
+        captures:
+          - id: query
+            type: string
       - id: open_subscriptions
       - id: play_subscriptions
       - id: listen_subscriptions
+      - id: refresh_subscriptions
       - id: skip
       - id: rewind
       - id: pause

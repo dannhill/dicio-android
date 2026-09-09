@@ -4,6 +4,12 @@ search:
   - look up .query. on pipepipe
   - find (a|the)? video (of|about)? .query. on pipepipe
 
+play_search:
+  - play .query. on pipepipe
+  - search and play .query. (on pipepipe)?
+  - play (some)? videos (of|about) .query. (on pipepipe)?
+  - play (some)? music (of|by) .query. (on pipepipe)?
+
 open_subscriptions:
   - open (the)? subscriptions (on pipepipe)?
   - show (the)? subscriptions (on pipepipe)?
@@ -37,3 +43,9 @@ resume:
   - resume (the)? video
   - continue (the)? video
   - unpause (the)? video
+
+refresh_subscriptions:
+  - refresh|reload (the)? subscriptions (on pipepipe)?
+  - refresh|reload (the)? (subscription)? feed (on pipepipe)?
+  - update (the)? subscriptions (on pipepipe)?
+  - check for new videos (in (the)? subscriptions)? (on pipepipe)?

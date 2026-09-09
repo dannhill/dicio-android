@@ -1,6 +1,7 @@
 package org.stypox.dicio.accessibility
 
 import android.accessibilityservice.AccessibilityService
+import android.graphics.Rect
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -26,6 +27,9 @@ sealed interface AutomationResult {
      * on screen instead, so that the selectors can be fixed without needing a connected device.
      */
     data class TargetNotFound(val snapshot: String) : AutomationResult
+
+    /** [count] results were queued, the first of which started playing. */
+    data class QueueStarted(val count: Int) : AutomationResult
 }
 
 class DicioAccessibilityService : AccessibilityService() {
@@ -121,14 +125,151 @@ class DicioAccessibilityService : AccessibilityService() {
     }
 
     /**
+     * Asks PipePipe to reload the subscription feed, by clicking its "last updated" header, which
+     * is what `FeedFragment` wires to `reloadContent()`. The reload itself keeps running in
+     * PipePipe's own service, so this only reports that it was started.
+     */
+    suspend fun refreshSubscriptions(timeoutMs: Long = NAVIGATION_TIMEOUT_MS): AutomationResult {
+        val deadline = System.currentTimeMillis() + timeoutMs
+
+        if (!awaitPipePipe(deadline)) {
+            return AutomationResult.AppNotForeground
+        }
+        if (!ensureFeedScreen(deadline)) {
+            return AutomationResult.FeedNotReachable
+        }
+
+        while (System.currentTimeMillis() < deadline) {
+            val root = pipePipeRoot()
+            if (root != null) {
+                val header = findById(root, PipePipeUiTargets.FEED_MARKER_ID)
+                if (header != null && performClick(header)) {
+                    Log.i(TAG, "Triggered a subscription feed reload")
+                    return AutomationResult.Success
+                }
+                // the header is hidden exactly while a reload is running, so a reload already
+                // being in progress is a success as far as the user is concerned
+                if (findById(root, PipePipeUiTargets.LOADING_ID) != null) {
+                    Log.i(TAG, "A subscription feed reload was already running")
+                    return AutomationResult.Success
+                }
+            }
+            delay(POLL_MS)
+        }
+        return AutomationResult.TargetNotFound(dumpTree())
+    }
+
+    /**
+     * Starts playing the first [count] video results of the search currently on screen: the first
+     * one is played right away and the others are appended to the queue, both through the dialog
+     * opened by long pressing a result. Channel and playlist results are skipped.
+     */
+    suspend fun playSearchResults(
+        count: Int,
+        timeoutMs: Long = SEARCH_TIMEOUT_MS,
+    ): AutomationResult {
+        val deadline = System.currentTimeMillis() + timeoutMs
+
+        if (!awaitPipePipe(deadline)) {
+            return AutomationResult.AppNotForeground
+        }
+
+        val played = mutableSetOf<String>()
+        val attempted = mutableSetOf<String>()
+        var scrolls = 0
+
+        while (System.currentTimeMillis() < deadline && played.size < count) {
+            val root = pipePipeRoot()
+            if (root == null) {
+                delay(POLL_MS)
+                continue
+            }
+
+            val rows = findAllById(root, PipePipeUiTargets.STREAM_TITLE_ID).sortedBy { top(it) }
+            val next = rows.firstOrNull { row ->
+                val title = titleOf(row)
+                title.isNotEmpty() && title !in attempted
+            }
+
+            if (next != null) {
+                val title = titleOf(next)
+                attempted.add(title)
+                // the very first result that works is the one that starts playback
+                if (chooseFromItemMenu(next, startPlayback = played.isEmpty(), deadline)) {
+                    played.add(title)
+                    Log.i(TAG, "Queued search result: $title")
+                }
+                delay(SETTLE_MS)
+                continue
+            }
+
+            if (rows.isEmpty()) {
+                // the search results have not been loaded yet
+                delay(POLL_MS)
+                continue
+            }
+            if (scrolls >= MAX_SCROLLS) {
+                break
+            }
+            val list = findById(root, PipePipeUiTargets.ITEMS_LIST_ID) ?: break
+            if (!list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) {
+                break // end of the results
+            }
+            scrolls++
+            delay(SETTLE_MS)
+        }
+
+        if (played.isEmpty()) {
+            val snapshot = dumpTree()
+            Log.w(TAG, "No video result could be played, screen was:\n$snapshot")
+            return AutomationResult.TargetNotFound(snapshot)
+        }
+        return AutomationResult.QueueStarted(played.size)
+    }
+
+    /**
+     * Long presses a search result and picks either "start playing in the background" or "enqueue"
+     * from the dialog that opens.
+     */
+    private suspend fun chooseFromItemMenu(
+        row: AccessibilityNodeInfo,
+        startPlayback: Boolean,
+        deadline: Long,
+    ): Boolean {
+        if (!performLongClick(row)) {
+            return false
+        }
+        val labels = if (startPlayback) {
+            PipePipeUiTargets.PLAY_BACKGROUND_ENTRY_LABELS
+        } else {
+            PipePipeUiTargets.ENQUEUE_ENTRY_LABELS
+        }
+
+        val dialogDeadline = minOf(deadline, System.currentTimeMillis() + DIALOG_TIMEOUT_MS)
+        while (System.currentTimeMillis() < dialogDeadline) {
+            val root = pipePipeRoot()
+            val entry = root?.let { findByExactLabels(it, labels) }
+            if (entry != null && performClick(entry)) {
+                return true
+            }
+            delay(POLL_MS)
+        }
+
+        // leave no dialog open behind, otherwise the next long press would land on it
+        performGlobalAction(GLOBAL_ACTION_BACK)
+        delay(SETTLE_MS)
+        return false
+    }
+
+    /**
      * Navigates to the feed screen, trying in order: the main page tab, the navigation drawer, the
      * "all channels" group inside the subscriptions screen, and finally the back button (PipePipe
      * may have been left on an unrelated screen, since its `MainActivity` is `singleTask`).
      */
     private suspend fun ensureFeedScreen(
         deadline: Long,
-        targetId: String,
-        targetLabels: List<String>,
+        targetId: String? = null,
+        targetLabels: List<String> = emptyList(),
     ): Boolean {
         var drawerTried = false
         var subscriptionsTried = false
@@ -143,7 +284,7 @@ class DicioAccessibilityService : AccessibilityService() {
 
             // already there: either the feed marker or the play controls themselves are visible
             if (findById(root, PipePipeUiTargets.FEED_MARKER_ID) != null ||
-                findById(root, targetId) != null ||
+                (targetId != null && findById(root, targetId) != null) ||
                 findByLabels(root, targetLabels) != null
             ) {
                 return true
@@ -247,6 +388,40 @@ class DicioAccessibilityService : AccessibilityService() {
         return null
     }
 
+    private fun findByExactLabels(
+        root: AccessibilityNodeInfo,
+        labels: List<String>,
+    ): AccessibilityNodeInfo? = findNode(root) {
+        PipePipeUiTargets.matchesExactLabel(it.text, it.contentDescription, labels)
+    }
+
+    /** Every node with the given view id, in the order the accessibility tree reports them. */
+    private fun findAllById(root: AccessibilityNodeInfo, idName: String): List<AccessibilityNodeInfo> {
+        val found = mutableListOf<AccessibilityNodeInfo>()
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        var visited = 0
+        while (queue.isNotEmpty() && visited < MAX_NODES) {
+            val node = queue.removeFirst()
+            visited++
+            if (PipePipeUiTargets.matchesViewId(node.viewIdResourceName, idName)) {
+                found.add(node)
+            }
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { queue.add(it) }
+            }
+        }
+        return found
+    }
+
+    private fun top(node: AccessibilityNodeInfo): Int {
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
+        return bounds.top
+    }
+
+    private fun titleOf(node: AccessibilityNodeInfo): String = node.text?.toString()?.trim().orEmpty()
+
     private fun findNode(
         root: AccessibilityNodeInfo,
         predicate: (AccessibilityNodeInfo) -> Boolean,
@@ -269,6 +444,17 @@ class DicioAccessibilityService : AccessibilityService() {
 
     private fun isImageButton(node: AccessibilityNodeInfo): Boolean =
         node.className?.contains("ImageButton") == true
+
+    private fun performLongClick(node: AccessibilityNodeInfo): Boolean {
+        var current: AccessibilityNodeInfo? = node
+        while (current != null) {
+            if (current.isLongClickable) {
+                return current.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)
+            }
+            current = current.parent
+        }
+        return false
+    }
 
     private fun performClick(node: AccessibilityNodeInfo): Boolean {
         var current: AccessibilityNodeInfo? = node
@@ -329,9 +515,14 @@ class DicioAccessibilityService : AccessibilityService() {
          */
         private const val PLAY_TIMEOUT_MS = 20_000L
         private const val NAVIGATION_TIMEOUT_MS = 10_000L
+
+        /** Five results, each needing a long press, a dialog and its dismissal. */
+        private const val SEARCH_TIMEOUT_MS = 30_000L
+        private const val DIALOG_TIMEOUT_MS = 4_000L
         private const val POLL_MS = 300L
         private const val SETTLE_MS = 700L
         private const val MAX_BACK_PRESSES = 2
+        private const val MAX_SCROLLS = 6
         private const val MAX_NODES = 4000
         private const val MAX_SNAPSHOT_LINES = 60
 

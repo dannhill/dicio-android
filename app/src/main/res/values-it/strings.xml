@@ -255,6 +255,11 @@
     <string name="skill_pipepipe_open_accessibility_settings">Apri le impostazioni di accessibilità</string>
     <string name="skill_pipepipe_play_failed">Ho aperto PipePipe ma non ho trovato il pulsante di riproduzione</string>
     <string name="skill_pipepipe_open_failed">Ho aperto PipePipe ma non sono riuscito ad aprire le iscrizioni</string>
+    <string name="skill_pipepipe_subscriptions_refreshing">Aggiorno le iscrizioni su PipePipe</string>
+    <string name="skill_pipepipe_refresh_failed">Ho aperto PipePipe ma non sono riuscito ad aggiornare le iscrizioni</string>
+    <string name="skill_pipepipe_playing_one_result">Riproduco il video che ho trovato</string>
+    <string name="skill_pipepipe_playing_results">Riproduco i primi %1$d video che ho trovato</string>
+    <string name="skill_pipepipe_search_play_failed">Ho cercato su PipePipe ma non sono riuscito a riprodurre i risultati</string>
     <string name="skill_pipepipe_app_not_foreground">PipePipe non è mai passato in primo piano</string>
     <string name="skill_pipepipe_report_title">Report schermata PipePipe</string>
     <string name="skill_pipepipe_copy_report">Copia il report</string>

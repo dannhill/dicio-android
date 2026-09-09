@@ -53,9 +53,13 @@ class PipePipeSkill(
                 }
             }
 
+            is Pipepipe.PlaySearch -> searchAndPlay(ctx, inputData.query?.trim().orEmpty())
+
             is Pipepipe.PlaySubscriptions -> startSubscriptions(ctx, background = false)
 
             is Pipepipe.ListenSubscriptions -> startSubscriptions(ctx, background = true)
+
+            is Pipepipe.RefreshSubscriptions -> refreshSubscriptions(ctx)
 
             is Pipepipe.Skip -> {
                 audioManager?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT))
@@ -94,11 +98,7 @@ class PipePipeSkill(
         val service = awaitAccessibilityService(ctx)
             ?: return PipePipeOutput.AccessibilityServiceDisabled
 
-        // acknowledge right away, since reaching the feed and loading it takes several seconds;
-        // like SkillEvaluator does, speech output has to be triggered from the main thread
-        withContext(Dispatchers.Main) {
-            ctx.speechOutputDevice.speak(ctx.getString(R.string.skill_pipepipe_opening))
-        }
+        speakAcknowledgement(ctx, ctx.getString(R.string.skill_pipepipe_opening))
 
         return when (val result = service.playSubscriptions(background)) {
             is AutomationResult.Success ->
@@ -122,6 +122,68 @@ class PipePipeSkill(
                 R.string.skill_pipepipe_play_failed,
                 service.dumpTree(),
             )
+
+            // only playSearchResults can report this
+            is AutomationResult.QueueStarted -> PipePipeOutput.SearchResultsPlaying(result.count)
+        }
+    }
+
+    /**
+     * Searches on PipePipe and then starts the first [SEARCH_RESULT_COUNT] video results: the
+     * first one plays right away and the others are appended to the queue.
+     */
+    private suspend fun searchAndPlay(ctx: SkillContext, query: String): SkillOutput {
+        ctx.android.startActivity(
+            mainActivityIntent().apply {
+                putExtra("key_open_search", true)
+                putExtra("key_search_string", query)
+            }
+        )
+        val service = awaitAccessibilityService(ctx)
+            ?: return PipePipeOutput.AccessibilityServiceDisabled
+
+        speakAcknowledgement(ctx, ctx.getString(R.string.skill_pipepipe_searching, query))
+
+        return when (val result = service.playSearchResults(SEARCH_RESULT_COUNT)) {
+            is AutomationResult.QueueStarted -> PipePipeOutput.SearchResultsPlaying(result.count)
+
+            is AutomationResult.TargetNotFound -> PipePipeOutput.AutomationFailed(
+                R.string.skill_pipepipe_search_play_failed,
+                result.snapshot,
+            )
+
+            else -> PipePipeOutput.AutomationFailed(
+                R.string.skill_pipepipe_search_play_failed,
+                service.dumpTree(),
+            )
+        }
+    }
+
+    /** Tells PipePipe to reload the subscription feed. */
+    private suspend fun refreshSubscriptions(ctx: SkillContext): SkillOutput {
+        ctx.android.startActivity(mainActivityIntent())
+        val service = awaitAccessibilityService(ctx)
+            ?: return PipePipeOutput.AccessibilityServiceDisabled
+
+        speakAcknowledgement(ctx, ctx.getString(R.string.skill_pipepipe_opening))
+
+        return when (service.refreshSubscriptions()) {
+            is AutomationResult.Success -> PipePipeOutput.SubscriptionsRefreshing
+
+            else -> PipePipeOutput.AutomationFailed(
+                R.string.skill_pipepipe_refresh_failed,
+                service.dumpTree(),
+            )
+        }
+    }
+
+    /**
+     * Acknowledges the command right away, since driving PipePipe's UI takes several seconds.
+     * Like `SkillEvaluator` does, speech output has to be triggered from the main thread.
+     */
+    private suspend fun speakAcknowledgement(ctx: SkillContext, text: String) {
+        withContext(Dispatchers.Main) {
+            ctx.speechOutputDevice.speak(text)
         }
     }
 
@@ -169,5 +231,8 @@ class PipePipeSkill(
 
         private const val SERVICE_CONNECT_ATTEMPTS = 10
         private const val SERVICE_CONNECT_POLL_MS = 300L
+
+        /** How many video results a search plays: the first one, plus four queued after it. */
+        private const val SEARCH_RESULT_COUNT = 5
     }
 }

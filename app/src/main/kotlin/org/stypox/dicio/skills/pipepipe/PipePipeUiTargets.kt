@@ -26,8 +26,25 @@ object PipePipeUiTargets {
      * A view id that only exists on the feed screen (`res/layout/fragment_feed.xml`), used to tell
      * whether navigation succeeded even while the feed is still loading and the play controls are
      * therefore still absent from the accessibility tree.
+     *
+     * It is also the header that reloads the subscriptions when clicked
+     * (`FeedFragment`: `refreshRootView.setOnClickListener { reloadContent() }`), and it is hidden
+     * while a reload is running.
      */
     const val FEED_MARKER_ID = "refresh_root_view"
+
+    /** Shown while the feed is being reloaded, i.e. while [FEED_MARKER_ID] is hidden. */
+    const val LOADING_ID = "loading_progress_text"
+
+    /** The list of results of a search (`res/layout/fragment_search.xml`). */
+    const val ITEMS_LIST_ID = "items_list"
+
+    /**
+     * The title of a video row. Only `res/layout/list_stream_item.xml` has it: channel and playlist
+     * results use `itemTitleView` instead, so this is what tells videos apart from the other kinds
+     * of search results.
+     */
+    const val STREAM_TITLE_ID = "itemVideoTitleView"
 
     /**
      * Labels of the feed screen ("What's New"), which is the only screen holding the play buttons.
@@ -66,6 +83,28 @@ object PipePipeUiTargets {
         "Background",
     )
 
+    /**
+     * Entries of the dialog opened by long pressing a result. They are matched exactly, because
+     * "Metti in coda" is a prefix of "Metti in coda il prossimo" and a containment match would
+     * happily pick the wrong one.
+     */
+    val ENQUEUE_ENTRY_LABELS = listOf(
+        "Metti in coda",
+        "Enqueue",
+        "Accoda",
+    )
+
+    /**
+     * Starts playing one result right away, whether or not a player is already open. A plain tap
+     * on the result would instead depend on PipePipe's autoplay preference.
+     */
+    val PLAY_BACKGROUND_ENTRY_LABELS = listOf(
+        "Inizia la riproduzione in background",
+        "Start playing in the background",
+        "Riproduci in background",
+        "Start here on background",
+    )
+
     /** Labels of the toolbar button that opens the navigation drawer. */
     val DRAWER_LABELS = listOf(
         "Apri il pannello di navigazione",
@@ -99,6 +138,21 @@ object PipePipeUiTargets {
         contains(text, candidate) || contains(contentDescription, candidate)
     }
 
+    /**
+     * Like [matchesLabel], but requiring the whole label to be equal to one of the [candidates].
+     * Needed whenever one candidate is a prefix of another one shown on the same screen.
+     */
+    fun matchesExactLabel(
+        text: CharSequence?,
+        contentDescription: CharSequence?,
+        candidates: List<String>,
+    ): Boolean = candidates.any { candidate ->
+        equalsTrimmed(text, candidate) || equalsTrimmed(contentDescription, candidate)
+    }
+
     private fun contains(haystack: CharSequence?, needle: String): Boolean =
         haystack != null && haystack.toString().contains(needle, ignoreCase = true)
+
+    private fun equalsTrimmed(haystack: CharSequence?, needle: String): Boolean =
+        haystack != null && haystack.toString().trim().equals(needle, ignoreCase = true)
 }

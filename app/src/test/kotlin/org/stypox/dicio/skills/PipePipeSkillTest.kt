@@ -68,6 +68,50 @@ class PipePipeSkillTest : StringSpec({
         result.shouldBeInstanceOf<Sentences.Pipepipe.ListenSubscriptions>()
     }
 
+    "recognizes refreshing the subscriptions" {
+        val input = "aggiorna le iscrizioni"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.RefreshSubscriptions>()
+    }
+
+    "recognizes checking for new videos as a refresh" {
+        val input = "controlla se ci sono nuovi video nelle iscrizioni"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.RefreshSubscriptions>()
+    }
+
+    "recognizes searching and playing a query" {
+        val input = "riproduci tutorial linux su pipepipe"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.PlaySearch>()
+        (result as Sentences.Pipepipe.PlaySearch).query?.trim() shouldBe "tutorial linux"
+    }
+
+    "recognizes an explicit search and play" {
+        val input = "cerca e riproduci tutorial linux"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.PlaySearch>()
+    }
+
+    "searching stays a plain search" {
+        // adding a play-and-search intent must not swallow the search-only command
+        val input = "cerca tutorial linux su pipepipe"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.Search>()
+    }
+
+    "playing the subscriptions is not treated as a query" {
+        val input = "riproduci tutte le iscrizioni su pipepipe"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.PlaySubscriptions>()
+    }
+
     "recognizes skip video" {
         val input = "skippa il video"
         val ctx = createContext(input)

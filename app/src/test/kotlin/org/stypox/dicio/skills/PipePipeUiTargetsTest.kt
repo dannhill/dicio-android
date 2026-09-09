@@ -94,6 +94,43 @@ class PipePipeUiTargetsTest : StringSpec({
         ) shouldBe false
     }
 
+    "enqueue is never confused with enqueue next" {
+        // "Metti in coda" is a prefix of "Metti in coda il prossimo" and both entries are shown in
+        // the same long press dialog, so containment matching would pick the wrong one
+        PipePipeUiTargets.matchesLabel(
+            "Metti in coda il prossimo", null, PipePipeUiTargets.ENQUEUE_ENTRY_LABELS,
+        ) shouldBe true
+
+        PipePipeUiTargets.matchesExactLabel(
+            "Metti in coda il prossimo", null, PipePipeUiTargets.ENQUEUE_ENTRY_LABELS,
+        ) shouldBe false
+
+        PipePipeUiTargets.matchesExactLabel(
+            "Metti in coda", null, PipePipeUiTargets.ENQUEUE_ENTRY_LABELS,
+        ) shouldBe true
+    }
+
+    "the background play entry is matched as PipePipe spells it" {
+        PipePipeUiTargets.matchesExactLabel(
+            "Inizia la riproduzione in background",
+            null,
+            PipePipeUiTargets.PLAY_BACKGROUND_ENTRY_LABELS,
+        ) shouldBe true
+
+        // the popup entry sits right next to it in the same dialog
+        PipePipeUiTargets.matchesExactLabel(
+            "Inizia la riproduzione in un popup",
+            null,
+            PipePipeUiTargets.PLAY_BACKGROUND_ENTRY_LABELS,
+        ) shouldBe false
+    }
+
+    "exact label matching ignores surrounding whitespace" {
+        PipePipeUiTargets.matchesExactLabel(
+            "  Enqueue ", null, PipePipeUiTargets.ENQUEUE_ENTRY_LABELS,
+        ) shouldBe true
+    }
+
     "a node with neither text nor content description matches nothing" {
         PipePipeUiTargets.matchesLabel(null, null, PipePipeUiTargets.FEED_LABELS) shouldBe false
     }

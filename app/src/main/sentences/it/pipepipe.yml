@@ -7,6 +7,13 @@ search:
   - cerca|trova (un|dei|i)? video (di|su)? .query. su (pai pai|pipe pipe|paipe paipe)
   - cerca|trova .query. su youtube
 
+play_search:
+  - riproduci|avvia|metti .query. su pipepipe
+  - riproduci|avvia|metti .query. su (pai pai|pipe pipe|paipe paipe)
+  - cerca e riproduci|avvia .query. (su pipepipe)?
+  - riproduci|avvia (dei|i)? video (di|su) .query. (su pipepipe)?
+  - metti (della)? musica di .query. (su pipepipe)?
+
 open_subscriptions:
   - apri|mostra|vedi (le)? iscrizioni (su pipepipe)?
   - apri|mostra|vedi (il|i)? feed (delle iscrizioni)? (su pipepipe)?
@@ -46,3 +53,10 @@ resume:
   - riprendi|continua (il)? video (su pipepipe)?
   - fai ripartire (il)? video (su pipepipe)?
   - togli dalla pausa (il)? video
+
+refresh_subscriptions:
+  - aggiorna|ricarica (le)? iscrizioni (su pipepipe)?
+  - aggiorna|ricarica (il)? feed (delle iscrizioni)? (su pipepipe)?
+  - refresha (le)? iscrizioni (su pipepipe)?
+  - controlla se ci sono (dei)? nuovi video (nelle iscrizioni)? (su pipepipe)?
+  - cerca (dei)? nuovi video nelle iscrizioni (su pipepipe)?

@@ -43,6 +43,20 @@ sealed interface PipePipeOutput : HeadlineSpeechSkillOutput {
             ctx.getString(R.string.skill_pipepipe_subscriptions_listening)
     }
 
+    object SubscriptionsRefreshing : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_subscriptions_refreshing)
+    }
+
+    data class SearchResultsPlaying(private val count: Int) : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            if (count == 1) {
+                ctx.getString(R.string.skill_pipepipe_playing_one_result)
+            } else {
+                ctx.getString(R.string.skill_pipepipe_playing_results, count)
+            }
+    }
+
     /**
      * The accessibility service is not running, so nothing can be automated. On Android 13+ (and
      * therefore on GrapheneOS) a sideloaded app also needs "Allow restricted settings" before its
