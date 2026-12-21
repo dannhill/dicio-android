@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import androidx.datastore.core.DataStore
+import dagger.Lazy
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,14 +20,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.stypox.dicio.R
+import org.stypox.dicio.io.adaptive.AdaptiveVoiceMemory
+import org.stypox.dicio.io.audio.AudioFocusHelper
 import org.stypox.dicio.io.input.InputEvent
 import org.stypox.dicio.io.input.SttInputDevice
 import org.stypox.dicio.io.input.SttState
 import org.stypox.dicio.io.input.external_popup.ExternalPopupInputDevice
+import org.stypox.dicio.io.input.sherpa.SherpaAsrInputDevice
+import org.stypox.dicio.io.input.sherpa.SherpaAsrModelSpec
 import org.stypox.dicio.io.input.vosk.VoskInputDevice
 import org.stypox.dicio.settings.datastore.InputDevice
 import org.stypox.dicio.settings.datastore.InputDevice.INPUT_DEVICE_EXTERNAL_POPUP
 import org.stypox.dicio.settings.datastore.InputDevice.INPUT_DEVICE_NOTHING
+import org.stypox.dicio.settings.datastore.InputDevice.INPUT_DEVICE_SHERPA_FASTCONFORMER
+import org.stypox.dicio.settings.datastore.InputDevice.INPUT_DEVICE_SHERPA_PARAKEET
 import org.stypox.dicio.settings.datastore.InputDevice.INPUT_DEVICE_UNSET
 import org.stypox.dicio.settings.datastore.InputDevice.INPUT_DEVICE_VOSK
 import org.stypox.dicio.settings.datastore.InputDevice.UNRECOGNIZED
@@ -50,10 +57,13 @@ interface SttInputDeviceWrapper {
 
 class SttInputDeviceWrapperImpl(
     @param:ApplicationContext private val appContext: Context,
-    dataStore: DataStore<UserSettings>,
+    private val dataStore: DataStore<UserSettings>,
     private val localeManager: LocaleManager,
     private val okHttpClient: OkHttpClient,
     private val activityForResultManager: ActivityForResultManager,
+    private val adaptiveVoiceMemory: AdaptiveVoiceMemory,
+    private val audioFocusHelper: AudioFocusHelper,
+    private val speechOutputDevice: Lazy<SpeechOutputDeviceWrapper>,
 ) : SttInputDeviceWrapper {
     private val scope = CoroutineScope(Dispatchers.Default)
 
@@ -109,6 +119,24 @@ class SttInputDeviceWrapperImpl(
             INPUT_DEVICE_VOSK -> VoskInputDevice(appContext, okHttpClient, localeManager, silencesBeforeStop)
             INPUT_DEVICE_EXTERNAL_POPUP ->
                 ExternalPopupInputDevice(appContext, activityForResultManager, localeManager)
+            INPUT_DEVICE_SHERPA_PARAKEET -> SherpaAsrInputDevice(
+                appContext = appContext,
+                okHttpClient = okHttpClient,
+                dataStore = dataStore,
+                silencesBeforeStop = silencesBeforeStop,
+                adaptiveVoiceMemory = adaptiveVoiceMemory,
+                audioFocusHelper = audioFocusHelper,
+                modelSpec = SherpaAsrModelSpec.PARAKEET_TDT_V3_INT8,
+            )
+            INPUT_DEVICE_SHERPA_FASTCONFORMER -> SherpaAsrInputDevice(
+                appContext = appContext,
+                okHttpClient = okHttpClient,
+                dataStore = dataStore,
+                silencesBeforeStop = silencesBeforeStop,
+                adaptiveVoiceMemory = adaptiveVoiceMemory,
+                audioFocusHelper = audioFocusHelper,
+                modelSpec = SherpaAsrModelSpec.FASTCONFORMER_MULTILINGUAL_INT8,
+            )
             INPUT_DEVICE_NOTHING -> null
         }
     }
@@ -124,6 +152,8 @@ class SttInputDeviceWrapperImpl(
                 newSttInputDevice.uiState.collect {
                     _uiState.emit(it)
                     if (it == SttState.Listening) {
+                        // Barge-in: stop TTS feedback immediately before capturing user voice
+                        speechOutputDevice.get().stopSpeaking()
                         playSound(R.raw.listening_sound)
                     }
                 }
@@ -188,9 +218,19 @@ class SttInputDeviceWrapperModule {
         localeManager: LocaleManager,
         okHttpClient: OkHttpClient,
         activityForResultManager: ActivityForResultManager,
+        adaptiveVoiceMemory: AdaptiveVoiceMemory,
+        audioFocusHelper: AudioFocusHelper,
+        speechOutputDevice: Lazy<SpeechOutputDeviceWrapper>,
     ): SttInputDeviceWrapper {
         return SttInputDeviceWrapperImpl(
-            appContext, dataStore, localeManager, okHttpClient, activityForResultManager
+            appContext,
+            dataStore,
+            localeManager,
+            okHttpClient,
+            activityForResultManager,
+            adaptiveVoiceMemory,
+            audioFocusHelper,
+            speechOutputDevice,
         )
     }
 }

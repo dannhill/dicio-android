@@ -10,6 +10,7 @@
 /aars/build
 /checkouts
 .kotlin
+/.gradle-cache
 
 # Fastlane
 fastlane/report.xml

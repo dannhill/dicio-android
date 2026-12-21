@@ -10,6 +10,16 @@ import org.stypox.dicio.sentences.Sentences.Notify
 class NotifySkill(correspondingSkillInfo: SkillInfo, data: StandardRecognizerData<Notify>) :
     StandardRecognizerSkill<Notify>(correspondingSkillInfo, data) {
     override suspend fun generateOutput(ctx: SkillContext, inputData: Notify): SkillOutput {
-        return NotifyOutput(NotifyHandler.Instance?.getActiveNotificationsList())
+        val italian = ctx.sentencesLanguage == "it"
+        val sanitized = NotifyHandler.Instance?.getActiveNotificationsList()?.map { notif ->
+            notif.copy(
+                message = NotificationTextSanitizer.sanitizeForSpeech(
+                    notif.message,
+                    italian = italian,
+                    maxChars = 180,
+                )
+            )
+        }
+        return NotifyOutput(sanitized)
     }
 }

@@ -195,7 +195,8 @@ fun SearchTopAppBar(
     hint: String,
     title: @Composable () -> Unit,
     searchIcon: @Composable () -> Unit,
-    navigationIcon: @Composable () -> Unit
+    navigationIcon: @Composable () -> Unit,
+    extraActions: @Composable () -> Unit = {},
 ) {
     if (searchString != null) {
         SearchTopAppBarExpanded(
@@ -210,6 +211,7 @@ fun SearchTopAppBar(
             title = title,
             searchIcon = searchIcon,
             navigationIcon = navigationIcon,
+            extraActions = extraActions,
         )
     }
 }
@@ -239,12 +241,14 @@ private fun SearchTopAppBarUnexpanded(
     onSearchClick: () -> Unit,
     title: @Composable () -> Unit,
     searchIcon: @Composable () -> Unit,
-    navigationIcon: @Composable () -> Unit
+    navigationIcon: @Composable () -> Unit,
+    extraActions: @Composable () -> Unit = {},
 ) {
     TopAppBar(
         title = title,
         navigationIcon = navigationIcon,
         actions = {
+            extraActions()
             IconButton(onClick = onSearchClick) {
                 searchIcon()
             }

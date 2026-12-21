@@ -31,6 +31,12 @@ jobs:
           distribution: "temurin"
           cache: 'gradle'
 
+      - name: Cache Sherpa-ONNX AAR
+        uses: actions/cache@v4
+        with:
+          path: .gradle-cache/sherpa-onnx
+          key: sherpa-onnx-static-1.13.8-b22c3fc1b6a4
+
       - name: Calculate incremental version and code
         id: versioning
         run: |

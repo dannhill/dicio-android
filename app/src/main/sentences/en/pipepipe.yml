@@ -10,6 +10,10 @@ play_search:
   - play (some)? videos (of|about) .query. (on pipepipe)?
   - play (some)? music (of|by) .query. (on pipepipe)?
 
+enqueue_search:
+  - enqueue|queue .query. (on pipepipe)?
+  - add .query. to (the)? queue (on pipepipe)?
+
 open_subscriptions:
   - open (the)? subscriptions (on pipepipe)?
   - show (the)? subscriptions (on pipepipe)?
@@ -30,10 +34,44 @@ skip:
   - next video
   - next track
 
+previous:
+  - previous video
+  - go to the previous video
+
 rewind:
   - rewind (the)? video
-  - previous video
   - go back (in playback)?
+
+seek_forward:
+  - (jump|skip|seek) forward (by)? (.duration.)?
+  - skip (the)? sponsor|intro
+
+seek_backward:
+  - (jump|seek) back (by)? .duration.
+  - go back .duration.
+
+restart:
+  - restart (the|this)? video
+  - play from (the)? beginning
+
+now_playing:
+  - what video is this
+  - what am i listening to
+  - how much time is left
+
+set_speed:
+  - (set)? speed (to)? .speed.
+  - playback speed .speed.
+
+change_play_mode:
+  - shuffle (mode)? (on pipepipe)?
+  - repeat (this)? video (on pipepipe)?
+  - change play mode (on pipepipe)?
+
+close_player:
+  - close pipepipe
+  - close (the)? player (on pipepipe)?
+  - stop playback on pipepipe
 
 pause:
   - pause (the)? video

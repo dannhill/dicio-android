@@ -1,0 +1,28 @@
+click:
+  - tap|click|press (on|the button)? .target.
+
+scroll_down:
+  - scroll down
+  - page down
+
+scroll_up:
+  - scroll up
+  - page up
+
+go_back:
+  - go back
+
+go_home:
+  - go home
+  - home screen
+
+read_screen:
+  - read (the)? screen
+  - what is on (the)? screen
+
+type_text:
+  - type .text.
+
+pilot_goal:
+  - pilot screen to .goal.
+  - use kev to .goal.

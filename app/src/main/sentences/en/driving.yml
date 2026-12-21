@@ -1,0 +1,23 @@
+battery:
+  - (what is|check) (my|the)? battery (level|status)?
+  - how much battery (is left|do i have)
+
+add_note:
+  - take a note .text.
+  - save a (driving)? note .text.
+  - remind me to .text.
+
+read_notes:
+  - read (my)? (driving)? notes
+  - what notes do i have
+
+clear_notes:
+  - clear|delete all (my)? (driving)? notes
+
+teach_alias:
+  - when i say .spoken. i mean .intended.
+  - correct .spoken. to .intended.
+
+open_driving_mode:
+  - open|start driving mode
+  - car mode

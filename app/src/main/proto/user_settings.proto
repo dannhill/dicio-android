@@ -21,4 +21,12 @@ message UserSettings {
     WakeDevice wake_device = 8;
     SttPlaySound stt_play_sound = 9;
     int32 stt_silence_duration = 10;
+    bool local_llm_enabled = 11;
+    string local_llm_url = 12;
+    string local_llm_backend = 13;
+    string local_llm_model = 14;
+    int32 local_llm_max_steps = 15;
+    bool disable_tts_phrase_cache = 16;
+    bool disable_adaptive_voice_memory = 17;
+    bool local_llm_require_confirmation = 18;
 }

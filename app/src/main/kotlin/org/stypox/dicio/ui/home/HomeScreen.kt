@@ -2,6 +2,7 @@ package org.stypox.dicio.ui.home
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material3.FabPosition
@@ -49,6 +50,7 @@ import kotlin.math.abs
 @Composable
 fun HomeScreen(
     navigationIcon: @Composable () -> Unit,
+    onOpenDrivingHud: (() -> Unit)? = null,
 ) {
     val channel = remember { Channel<Boolean>() }
     val coroutineScope = rememberCoroutineScope()
@@ -109,6 +111,7 @@ fun HomeScreen(
             viewModel.skillEvaluator.processInputEvent(InputEvent.Final(listOf(Pair(it, 1.0f))))
         },
         navigationIcon = navigationIcon,
+        onOpenDrivingHud = onOpenDrivingHud,
         snackbarHost = {
             SnackbarHost(hostState = viewModel.snackbarHostState)
         },
@@ -130,6 +133,7 @@ fun HomeScreen(
     onManualUserInput: (String) -> Unit,
     navigationIcon: @Composable () -> Unit,
     snackbarHost: @Composable () -> Unit,
+    onOpenDrivingHud: (() -> Unit)? = null,
 ) {
     var searchString by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -150,6 +154,16 @@ fun HomeScreen(
                     )
                 },
                 navigationIcon = navigationIcon,
+                extraActions = {
+                    if (onOpenDrivingHud != null) {
+                        IconButton(onClick = onOpenDrivingHud) {
+                            Icon(
+                                imageVector = Icons.Default.DirectionsCar,
+                                contentDescription = stringResource(R.string.driving_hud_title),
+                            )
+                        }
+                    }
+                },
             )
         },
         content = { paddingValues ->

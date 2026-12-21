@@ -1,0 +1,25 @@
+battery:
+  - quant<a|o> batteria (ho|rimane|mi resta|c e)
+  - livello (della)? batteria
+  - stato (della)? batteria
+
+add_note:
+  - segnami|annotami|scrivimi (che|di)? .text.
+  - prendi nota (di|che)? .text.
+  - ricordami di .text.
+
+read_notes:
+  - leggi (le mie)? note (di guida)?
+  - cosa mi sono segnato|annotato
+  - quali note ho (salvato)?
+
+clear_notes:
+  - cancella|svuota (tutte)? le (mie)? note (di guida)?
+
+teach_alias:
+  - quando dico .spoken. intendi .intended.
+  - correggi .spoken. in .intended.
+
+open_driving_mode:
+  - apri|attiva (la)? modalita? guida
+  - modalita? auto

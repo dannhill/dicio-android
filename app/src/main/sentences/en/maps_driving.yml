@@ -1,0 +1,11 @@
+avoid_tolls:
+  - navigate to .where. without tolls
+  - take me to .where. avoiding tolls|highways
+
+search_nearby:
+  - find (a|an|the)? .what. nearby
+  - search .what. on google maps
+
+save_place:
+  - save .alias. as .address.
+  - set .alias. address to .address.

@@ -1,0 +1,33 @@
+click:
+  - tocca|premi|clicca (su|il pulsante|l opzione)? .target.
+
+scroll_down:
+  - scorri (in)? giu|basso
+  - pagina giu
+
+scroll_up:
+  - scorri (in)? su|alto
+  - pagina su
+
+go_back:
+  - torna indietro
+  - indietro
+
+go_home:
+  - torna alla home
+  - schermata home
+  - vai alla home
+
+read_screen:
+  - leggi (lo)? schermo
+  - cosa c e sullo schermo
+  - dimmi cosa c e sullo schermo
+
+type_text:
+  - scrivi .text.
+  - digita .text.
+
+pilot_goal:
+  - esegui sullo schermo .goal.
+  - usa kev per .goal.
+  - fai con kev .goal.

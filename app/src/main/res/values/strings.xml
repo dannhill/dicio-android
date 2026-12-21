@@ -304,5 +304,78 @@
     <string name="skill_pipepipe_rewound">Rewinding video</string>
     <string name="skill_pipepipe_paused">Video paused</string>
     <string name="skill_pipepipe_resumed">Video resumed</string>
-    <string name="accessibility_service_description">Enables Dicio to interact with PipePipe to open subscriptions and play all feed videos automatically.</string>
+    <string name="skill_pipepipe_previous">Previous video</string>
+    <string name="skill_pipepipe_seek_forward">Forward %1$d seconds</string>
+    <string name="skill_pipepipe_seek_backward">Back %1$d seconds</string>
+    <string name="skill_pipepipe_restarted">Restarting video</string>
+    <string name="skill_pipepipe_now_playing">Playing %1$s</string>
+    <string name="skill_pipepipe_now_playing_with_artist">Playing %1$s by %2$s</string>
+    <string name="skill_pipepipe_nothing_playing">Nothing is currently playing</string>
+    <string name="skill_pipepipe_speed_set">Speed set to %1$s</string>
+    <string name="skill_pipepipe_speed_failed">Could not change playback speed</string>
+    <string name="skill_pipepipe_enqueued">Added %1$d videos to queue</string>
+    <string name="skill_pipepipe_play_mode_changed">Play mode changed</string>
+    <string name="skill_pipepipe_player_closed">Player closed</string>
+    <string name="skill_pipepipe_action_failed">PipePipe action failed</string>
+    <string name="accessibility_service_description">Enables Dicio to automate PipePipe, FluffyChat, ChatGPT and safe voice control across apps.</string>
+
+    <string name="skill_name_fluffychat">FluffyChat</string>
+    <string name="skill_sentence_example_fluffychat">Read new messages on FluffyChat</string>
+    <string name="skill_fluffychat_no_unread">No new messages on FluffyChat</string>
+    <string name="skill_fluffychat_no_listener">Enable notification access to read FluffyChat</string>
+    <string name="skill_fluffychat_voice_playing">Playing voice message on FluffyChat</string>
+    <string name="skill_fluffychat_voice_failed">Could not find voice message on FluffyChat</string>
+    <string name="skill_fluffychat_replied">Replied to %1$s</string>
+    <string name="skill_fluffychat_reply_failed">Could not reply on FluffyChat</string>
+    <string name="skill_fluffychat_marked_read">Marked messages as read</string>
+    <string name="skill_fluffychat_mark_read_failed">Could not mark messages as read</string>
+
+    <string name="skill_name_chatgpt">ChatGPT Voice</string>
+    <string name="skill_sentence_example_chatgpt">Open ChatGPT voice</string>
+
+    <string name="skill_name_volume">Volume</string>
+    <string name="skill_sentence_example_volume">Volume up</string>
+    <string name="skill_volume_up">Volume up</string>
+    <string name="skill_volume_down">Volume down</string>
+    <string name="skill_volume_muted">Muted</string>
+    <string name="skill_volume_unmuted">Unmuted</string>
+    <string name="skill_volume_set">Volume set to %1$d percent</string>
+    <string name="skill_volume_invalid">Specify a level from zero to one hundred</string>
+
+    <string name="skill_name_driving">Driving &amp; Notes</string>
+    <string name="skill_sentence_example_driving">Take a note buy milk</string>
+    <string name="skill_driving_battery">Battery at %1$d percent</string>
+    <string name="skill_driving_battery_charging">Battery at %1$d percent, charging</string>
+    <string name="skill_driving_note_saved">Note saved: %1$s</string>
+    <string name="skill_driving_no_notes">You have no driving notes</string>
+    <string name="skill_driving_notes_cleared">All notes cleared</string>
+    <string name="skill_driving_alias_saved">Learned: when you say %1$s I mean %2$s</string>
+    <string name="skill_driving_alias_failed">Provide both spoken and intended phrase</string>
+    <string name="skill_driving_opening_hud">Opening driving mode</string>
+
+    <string name="skill_name_screen">Screen Control</string>
+    <string name="skill_sentence_example_screen">Read screen</string>
+    <string name="skill_screen_accessibility_disabled">Enable accessibility service to control the screen</string>
+    <string name="skill_screen_clicked">Tapped %1$s</string>
+    <string name="skill_screen_scrolled_down">Scrolling down</string>
+    <string name="skill_screen_scrolled_up">Scrolling up</string>
+    <string name="skill_screen_back">Back</string>
+    <string name="skill_screen_home">Home screen</string>
+    <string name="skill_screen_typed">Typed</string>
+    <string name="skill_screen_empty">No readable text on screen</string>
+    <string name="skill_screen_failed">Element not found on screen</string>
+
+    <string name="skill_navigation_place_saved">Saved %1$s as %2$s</string>
+    <string name="skill_navigation_avoid_tolls">Navigating to %1$s avoiding tolls</string>
+    <string name="skill_navigation_searching_nearby">Searching %1$s on Google Maps</string>
+
+    <string name="pref_input_method_sherpa_parakeet">Sherpa-ONNX Parakeet TDT 0.6B v3 (IT/EU, best)</string>
+    <string name="pref_input_method_sherpa_parakeet_summary">Offline neural ASR (~488 MB) with Silero VAD v5 and adaptive hotwords. Best for Pixel 9 Pro XL.</string>
+    <string name="pref_input_method_sherpa_fastconformer">Sherpa-ONNX FastConformer 20k (IT/EU, compact)</string>
+    <string name="pref_input_method_sherpa_fastconformer_summary">Compact offline neural ASR (~107 MB) with Silero VAD v5.</string>
+    <string name="pref_speech_output_method_piper_paola">Piper Paola (offline neural TTS, IT)</string>
+    <string name="pref_speech_output_method_piper_miro">Piper Miro (offline neural TTS, IT high)</string>
+    <string name="driving_hud_title">Driving Mode</string>
+    <string name="driving_control_center_title">Driving AI, Models &amp; Diagnostics</string>
+    <string name="driving_control_center_summary">Piper TTS, local Kev/LLM, saved places, voice corrections and UI tree</string>
 </resources>

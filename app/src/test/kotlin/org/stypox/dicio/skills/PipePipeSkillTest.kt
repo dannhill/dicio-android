@@ -13,6 +13,7 @@ import org.stypox.dicio.mocked
 import org.stypox.dicio.sentences.Sentences
 import org.stypox.dicio.skills.pipepipe.PipePipeInfo
 import org.stypox.dicio.skills.pipepipe.PipePipeSkill
+import org.stypox.dicio.skills.pipepipe.PipePipeSpeedParser
 import java.util.Locale
 
 class PipePipeSkillTest : StringSpec({
@@ -138,5 +139,88 @@ class PipePipeSkillTest : StringSpec({
         val ctx = createContext(input)
         val (_, result) = skill.score(ctx, input)
         result.shouldBeInstanceOf<Sentences.Pipepipe.Resume>()
+    }
+
+    "recognizes enqueue search" {
+        val input = "aggiungi in coda podcast storia su pipepipe"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.EnqueueSearch>()
+        (result as Sentences.Pipepipe.EnqueueSearch).query?.trim() shouldBe "podcast storia"
+    }
+
+    "recognizes previous video" {
+        val input = "video precedente"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.Previous>()
+    }
+
+    "recognizes seek forward sponsor" {
+        val input = "salta lo sponsor"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.SeekForward>()
+    }
+
+    "recognizes seek forward with duration" {
+        val input = "manda avanti di trenta secondi"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.SeekForward>()
+        (result as Sentences.Pipepipe.SeekForward).duration?.toJavaDuration()?.seconds shouldBe 30L
+    }
+
+    "recognizes seek backward with duration" {
+        val input = "torna indietro di venti secondi"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.SeekBackward>()
+        (result as Sentences.Pipepipe.SeekBackward).duration?.toJavaDuration()?.seconds shouldBe 20L
+    }
+
+    "recognizes restart video" {
+        val input = "ricomincia il video"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.Restart>()
+    }
+
+    "recognizes now playing" {
+        val input = "che video è questo"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.NowPlaying>()
+    }
+
+    "recognizes set speed" {
+        val input = "velocità uno e mezzo"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.SetSpeed>()
+        (result as Sentences.Pipepipe.SetSpeed).speed?.trim() shouldBe "uno e mezzo"
+    }
+
+    "recognizes change play mode" {
+        val input = "modalità casuale su pipepipe"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.ChangePlayMode>()
+    }
+
+    "recognizes close player" {
+        val input = "chiudi pipepipe"
+        val ctx = createContext(input)
+        val (_, result) = skill.score(ctx, input)
+        result.shouldBeInstanceOf<Sentences.Pipepipe.ClosePlayer>()
+    }
+
+    "parses spoken and numeric playback speeds" {
+        PipePipeSpeedParser.parse("uno e mezzo") shouldBe PipePipeSpeedParser.ParsedSpeed.Absolute(1.5f)
+        PipePipeSpeedParser.parse("1,25") shouldBe PipePipeSpeedParser.ParsedSpeed.Absolute(1.25f)
+        PipePipeSpeedParser.parse("normale") shouldBe PipePipeSpeedParser.ParsedSpeed.Absolute(1.0f)
+        PipePipeSpeedParser.parse("due") shouldBe PipePipeSpeedParser.ParsedSpeed.Absolute(2.0f)
+        PipePipeSpeedParser.parse("più veloce") shouldBe PipePipeSpeedParser.ParsedSpeed.RelativeDelta(0.25f)
+        PipePipeSpeedParser.parse("più lento") shouldBe PipePipeSpeedParser.ParsedSpeed.RelativeDelta(-0.25f)
     }
 })

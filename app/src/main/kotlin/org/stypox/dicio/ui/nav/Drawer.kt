@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
@@ -38,6 +40,8 @@ fun DrawerContent(
     onAboutClick: () -> Unit,
     onSpeechToTextPopupClick: () -> Unit,
     closeDrawer: () -> Unit,
+    onDrivingHudClick: () -> Unit = {},
+    onDrivingControlCenterClick: () -> Unit = {},
 ) {
     ModalDrawerSheet(
         modifier = Modifier.widthIn(max = 280.dp)
@@ -46,6 +50,26 @@ fun DrawerContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp)
+        )
+
+        DrawerItem(
+            icon = Icons.Default.DirectionsCar,
+            label = R.string.driving_hud_title,
+            onClick = {
+                onDrivingHudClick()
+                closeDrawer()
+            },
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+
+        DrawerItem(
+            icon = Icons.Default.Tune,
+            label = R.string.driving_control_center_title,
+            onClick = {
+                onDrivingControlCenterClick()
+                closeDrawer()
+            },
+            modifier = Modifier.padding(horizontal = 12.dp),
         )
 
         DrawerItem(

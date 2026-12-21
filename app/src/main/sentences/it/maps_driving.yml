@@ -1,0 +1,11 @@
+avoid_tolls:
+  - naviga|vai|porta<m|c>i|guida<m|c>i (a|al|alla|verso)? .where. senza pedagg<i|io>
+  - naviga|vai|porta<m|c>i|guida<m|c>i (a|al|alla|verso)? .where. evitando (le)? autostrad<a|e>
+
+search_nearby:
+  - trova|cerca (un|una|il|la)? .what. vicin<o|a> (a me)?
+  - cerca .what. su google maps
+
+save_place:
+  - salva .alias. come .address.
+  - imposta indirizzo di? .alias. su|come .address.

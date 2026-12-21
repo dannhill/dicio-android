@@ -1,6 +1,44 @@
 import org.eclipse.jgit.api.Git
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.stypox.dicio.unicodeCldrPlugin.UnicodeCldrLanguagesTask
+import java.io.File
+import java.net.URI
+import java.security.MessageDigest
+
+val sherpaOnnxVersion = "1.13.8"
+val sherpaOnnxAarName = "sherpa-onnx-static-link-onnxruntime-$sherpaOnnxVersion.aar"
+val sherpaOnnxAarUrl =
+    "https://github.com/k2-fsa/sherpa-onnx/releases/download/v$sherpaOnnxVersion/$sherpaOnnxAarName"
+val sherpaOnnxAarSha256 = "b22c3fc1b6a45666d28892bb2f7694beeb77a8362d7ebd77c1a5431ec9435471"
+val sherpaOnnxAarFile = File(rootProject.projectDir, ".gradle-cache/sherpa-onnx/$sherpaOnnxAarName")
+
+fun sha256Hex(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(1024 * 64)
+        var read = input.read(buffer)
+        while (read > 0) {
+            digest.update(buffer, 0, read)
+            read = input.read(buffer)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
+if (!sherpaOnnxAarFile.exists() || sha256Hex(sherpaOnnxAarFile) != sherpaOnnxAarSha256) {
+    sherpaOnnxAarFile.parentFile.mkdirs()
+    val tmpFile = File(sherpaOnnxAarFile.parentFile, "$sherpaOnnxAarName.part")
+    println("Downloading $sherpaOnnxAarName from $sherpaOnnxAarUrl ...")
+    URI.create(sherpaOnnxAarUrl).toURL().openStream().use { input ->
+        tmpFile.outputStream().use { output -> input.copyTo(output) }
+    }
+    val actualHash = sha256Hex(tmpFile)
+    if (actualHash != sherpaOnnxAarSha256) {
+        tmpFile.delete()
+        error("SHA-256 mismatch for $sherpaOnnxAarName: expected $sherpaOnnxAarSha256, got $actualHash")
+    }
+    tmpFile.renameTo(sherpaOnnxAarFile)
+}
 
 buildscript {
     repositories {
@@ -84,6 +122,12 @@ android {
         viewBinding = true
         buildConfig = true
         compose = true
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
 }
 
@@ -176,6 +220,12 @@ dependencies {
     // Vosk
     implementation(libs.jna) { artifact { type = "aar" } }
     implementation(libs.vosk.android)
+
+    // Sherpa-ONNX (offline Parakeet TDT / FastConformer ASR, Silero VAD v5, Piper VITS neural TTS)
+    implementation(files(sherpaOnnxAarFile))
+
+    // Archive extraction for .tar.bz2 speech models
+    implementation(libs.commons.compress)
 
     // LiteRT / Tensorflow Lite
     implementation(libs.litert)

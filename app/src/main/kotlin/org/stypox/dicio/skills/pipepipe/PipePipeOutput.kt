@@ -146,4 +146,43 @@ sealed interface PipePipeOutput : HeadlineSpeechSkillOutput {
         override fun getSpeechOutput(ctx: SkillContext): String =
             ctx.getString(R.string.skill_pipepipe_resumed)
     }
+
+    object Previous : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_previous)
+    }
+
+    data class SoughtForward(private val seconds: Int) : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_seek_forward, seconds)
+    }
+
+    data class SoughtBackward(private val seconds: Int) : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_seek_backward, seconds)
+    }
+
+    object Restarted : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_restarted)
+    }
+
+    data class SpokenText(private val text: String) : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String = text
+    }
+
+    data class EnqueuedResults(private val count: Int) : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_enqueued, count)
+    }
+
+    object PlayModeChanged : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_play_mode_changed)
+    }
+
+    object PlayerClosed : PipePipeOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_pipepipe_player_closed)
+    }
 }

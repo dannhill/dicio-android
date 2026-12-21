@@ -6,14 +6,21 @@ import android.os.Build
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import dagger.hilt.android.HiltAndroidApp
+import org.stypox.dicio.io.adaptive.AdaptiveVoiceMemory
+import org.stypox.dicio.skills.notify.NotifyHandler
 import org.stypox.dicio.util.checkPermissions
+import javax.inject.Inject
 
 // IMPORTANT NOTE: beware of this nasty bug related to allowBackup=true
 // https://medium.com/p/924c91bafcac
 @HiltAndroidApp
 class App : Application() {
+    @Inject
+    lateinit var adaptiveVoiceMemory: AdaptiveVoiceMemory
+
     override fun onCreate() {
         super.onCreate()
+        NotifyHandler.onSenderHeard = adaptiveVoiceMemory::recordContactOrSender
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             checkPermissions(this, Manifest.permission.POST_NOTIFICATIONS)
         ) {

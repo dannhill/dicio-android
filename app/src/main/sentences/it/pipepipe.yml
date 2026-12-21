@@ -14,6 +14,11 @@ play_search:
   - riproduci|avvia (dei|i)? video (di|su) .query. (su pipepipe)?
   - metti (della)? musica di .query. (su pipepipe)?
 
+enqueue_search:
+  - aggiungi|metti in coda .query. (su pipepipe)?
+  - aggiungi .query. alla coda (di pipepipe)?
+  - accoda .query. (su pipepipe)?
+
 open_subscriptions:
   - apri|mostra|vedi (le)? iscrizioni (su pipepipe)?
   - apri|mostra|vedi (il|i)? feed (delle iscrizioni)? (su pipepipe)?
@@ -36,13 +41,54 @@ skip:
   - prossimo video
   - video successivo
 
+previous:
+  - video precedente
+  - traccia precedente
+  - torna al video prima|precedente
+
 rewind:
   - torna indietro nella riproduzione (del video)?
   - torna indietro col video
   - riavvolgi (il video)?
-  - video precedente
-  - traccia precedente
   - vai indietro col video
+
+seek_forward:
+  - vai? avanti (di .duration.)? (nel video)?
+  - manda avanti (il video)? (di .duration.)?
+  - salta avanti (di .duration.)?
+  - salta lo sponsor|intro
+
+seek_backward:
+  - vai? indietro di .duration. (nel video)?
+  - manda indietro (il video)? di .duration.
+  - torna indietro di .duration. (nel video)?
+
+restart:
+  - ricomincia (il)? video
+  - riparti da<ll?> inizio (del video)?
+  - rimetti (il video)? da capo
+
+now_playing:
+  - che video e? questo
+  - cosa sto ascoltando|guardando
+  - che titolo ha (questo video)?
+  - quanto manca alla fine (del video)?
+
+set_speed:
+  - velocita? .speed. (su pipepipe)?
+  - metti (il video)? a velocita? .speed.
+  - imposta (la)? velocita? (a)? .speed.
+  - riproduci piu? .speed.
+
+change_play_mode:
+  - modalita? casuale|shuffle (su pipepipe)?
+  - ripeti (questo|il)? video (su pipepipe)?
+  - cambia modalita? di riproduzione (su pipepipe)?
+
+close_player:
+  - chiudi pipepipe
+  - chiudi (il)? player (di pipepipe)?
+  - smetti di riprodurre (su pipepipe)?
 
 pause:
   - ferma|stoppa (il)? video (su pipepipe)?

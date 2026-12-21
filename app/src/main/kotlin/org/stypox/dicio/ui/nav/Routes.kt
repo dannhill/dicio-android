@@ -13,3 +13,9 @@ object SkillSettings
 
 @Serializable
 object About
+
+@Serializable
+object DrivingHud
+
+@Serializable
+object DrivingControlCenter

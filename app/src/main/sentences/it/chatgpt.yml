@@ -1,0 +1,6 @@
+start_voice:
+  - (apri|avvia|lancia|chiama) (la)? (modalita? vocale|chiamata vocale|voce)? (di|con)? chatgpt (vocale|voice)?
+  - parla con chatgpt
+  - chatgpt voice
+  - chatgpt vocale
+  - apri chatgpt in modalita? vocale

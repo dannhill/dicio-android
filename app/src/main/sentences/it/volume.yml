@@ -1,0 +1,22 @@
+up:
+  - alza (il|un po il)? volume
+  - piu? volume
+  - volume su
+
+down:
+  - abbassa (il|un po il)? volume
+  - meno volume
+  - volume giu?
+
+mute:
+  - muta|silenzia (il)? volume|audio
+  - metti in silenzioso
+  - togli (l)? audio
+
+unmute:
+  - riattiva (l)? audio|volume
+  - togli (il)? muto|silenzioso
+
+set:
+  - (metti|imposta) (il)? volume (al|a)? .level. (per cento)?
+  - volume (al|a)? .level. (per cento)?

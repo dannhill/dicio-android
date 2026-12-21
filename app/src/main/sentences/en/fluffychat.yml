@@ -1,0 +1,25 @@
+read_unread:
+  - read (the|my)? (new|latest|unread)? messages on fluffychat
+  - check fluffychat (for new messages)?
+  - any new messages on fluffychat
+
+read_from:
+  - read (the)? (new|latest)? messages from .sender. on fluffychat
+  - what did .sender. say on fluffychat
+
+play_voice:
+  - play (the)? (latest)? (voice|audio) message on fluffychat
+  - listen to (the)? (latest)? voice message on fluffychat
+
+play_voice_from:
+  - play (the)? (voice|audio) message from .sender. (on fluffychat)?
+
+reply:
+  - reply to .sender. on fluffychat .message.
+  - message .sender. on fluffychat .message.
+
+reply_last:
+  - reply on fluffychat .message.
+
+mark_read:
+  - mark fluffychat (messages)? as read

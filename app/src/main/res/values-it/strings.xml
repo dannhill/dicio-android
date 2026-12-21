@@ -268,5 +268,78 @@
     <string name="skill_pipepipe_rewound">Riavvolgo il video</string>
     <string name="skill_pipepipe_paused">Video in pausa</string>
     <string name="skill_pipepipe_resumed">Riprendo il video</string>
-    <string name="accessibility_service_description">Consente a Dicio di interagire con PipePipe per aprire le iscrizioni e riprodurre i video a mani libere.</string>
+    <string name="skill_pipepipe_previous">Video precedente</string>
+    <string name="skill_pipepipe_seek_forward">Avanti di %1$d secondi</string>
+    <string name="skill_pipepipe_seek_backward">Indietro di %1$d secondi</string>
+    <string name="skill_pipepipe_restarted">Ricomincio il video</string>
+    <string name="skill_pipepipe_now_playing">Stai ascoltando %1$s</string>
+    <string name="skill_pipepipe_now_playing_with_artist">Stai ascoltando %1$s di %2$s</string>
+    <string name="skill_pipepipe_nothing_playing">Nessun video in riproduzione</string>
+    <string name="skill_pipepipe_speed_set">Velocità impostata a %1$s</string>
+    <string name="skill_pipepipe_speed_failed">Non riesco a cambiare la velocità</string>
+    <string name="skill_pipepipe_enqueued">Aggiunti %1$d video in coda</string>
+    <string name="skill_pipepipe_play_mode_changed">Modalità di riproduzione cambiata</string>
+    <string name="skill_pipepipe_player_closed">Player chiuso</string>
+    <string name="skill_pipepipe_action_failed">Comando PipePipe non riuscito</string>
+    <string name="accessibility_service_description">Consente a Dicio di automatizzare PipePipe, FluffyChat, ChatGPT e il controllo vocale sicuro di altre app.</string>
+
+    <string name="skill_name_fluffychat">FluffyChat</string>
+    <string name="skill_sentence_example_fluffychat">Leggi i nuovi messaggi su FluffyChat</string>
+    <string name="skill_fluffychat_no_unread">Nessun nuovo messaggio su FluffyChat</string>
+    <string name="skill_fluffychat_no_listener">Attiva l\'accesso alle notifiche per leggere FluffyChat</string>
+    <string name="skill_fluffychat_voice_playing">Riproduco il vocale su FluffyChat</string>
+    <string name="skill_fluffychat_voice_failed">Non ho trovato il messaggio vocale su FluffyChat</string>
+    <string name="skill_fluffychat_replied">Risposta inviata a %1$s</string>
+    <string name="skill_fluffychat_reply_failed">Impossibile rispondere su FluffyChat</string>
+    <string name="skill_fluffychat_marked_read">Messaggi segnati come letti</string>
+    <string name="skill_fluffychat_mark_read_failed">Impossibile segnare come letti</string>
+
+    <string name="skill_name_chatgpt">ChatGPT Voice</string>
+    <string name="skill_sentence_example_chatgpt">Apri ChatGPT vocale</string>
+
+    <string name="skill_name_volume">Volume</string>
+    <string name="skill_sentence_example_volume">Alza il volume</string>
+    <string name="skill_volume_up">Volume alzato</string>
+    <string name="skill_volume_down">Volume abbassato</string>
+    <string name="skill_volume_muted">Audio silenziato</string>
+    <string name="skill_volume_unmuted">Audio riattivato</string>
+    <string name="skill_volume_set">Volume al %1$d per cento</string>
+    <string name="skill_volume_invalid">Specifica un livello da zero a cento</string>
+
+    <string name="skill_name_driving">Guida &amp; Note</string>
+    <string name="skill_sentence_example_driving">Segnami comprare il latte</string>
+    <string name="skill_driving_battery">Batteria al %1$d per cento</string>
+    <string name="skill_driving_battery_charging">Batteria al %1$d per cento, in carica</string>
+    <string name="skill_driving_note_saved">Nota salvata: %1$s</string>
+    <string name="skill_driving_no_notes">Non hai note salvate</string>
+    <string name="skill_driving_notes_cleared">Tutte le note sono state cancellate</string>
+    <string name="skill_driving_alias_saved">Imparato: quando dici %1$s intendo %2$s</string>
+    <string name="skill_driving_alias_failed">Specifica sia la frase errata che quella corretta</string>
+    <string name="skill_driving_opening_hud">Apro la modalità guida</string>
+
+    <string name="skill_name_screen">Controllo Schermo</string>
+    <string name="skill_sentence_example_screen">Leggi lo schermo</string>
+    <string name="skill_screen_accessibility_disabled">Attiva il servizio di accessibilità per controllare lo schermo</string>
+    <string name="skill_screen_clicked">Toccato %1$s</string>
+    <string name="skill_screen_scrolled_down">Scorro in basso</string>
+    <string name="skill_screen_scrolled_up">Scorro in alto</string>
+    <string name="skill_screen_back">Indietro</string>
+    <string name="skill_screen_home">Schermata home</string>
+    <string name="skill_screen_typed">Scritto</string>
+    <string name="skill_screen_empty">Nessun testo leggibile sullo schermo</string>
+    <string name="skill_screen_failed">Elemento non trovato sullo schermo</string>
+
+    <string name="skill_navigation_place_saved">Salvato %1$s come %2$s</string>
+    <string name="skill_navigation_avoid_tolls">Navigo verso %1$s evitando i pedaggi</string>
+    <string name="skill_navigation_searching_nearby">Cerco %1$s su Google Maps</string>
+
+    <string name="pref_input_method_sherpa_parakeet">Sherpa-ONNX Parakeet TDT 0.6B v3 (IT, top qualità)</string>
+    <string name="pref_input_method_sherpa_parakeet_summary">ASR neurale offline (~488 MB) con Silero VAD v5 e hotword adattive. Consigliato su Pixel 9 Pro XL.</string>
+    <string name="pref_input_method_sherpa_fastconformer">Sherpa-ONNX FastConformer 20k (IT, compatto)</string>
+    <string name="pref_input_method_sherpa_fastconformer_summary">ASR neurale offline leggero (~107 MB) con Silero VAD v5.</string>
+    <string name="pref_speech_output_method_piper_paola">Piper Paola (TTS neurale offline IT)</string>
+    <string name="pref_speech_output_method_piper_miro">Piper Miro (TTS neurale offline IT, alta qualità)</string>
+    <string name="driving_hud_title">Modalità Guida</string>
+    <string name="driving_control_center_title">Guida AI, Modelli e Diagnostica</string>
+    <string name="driving_control_center_summary">Piper TTS, Kev/LLM locale, luoghi salvati, correzioni vocali e albero UI</string>
 </resources>

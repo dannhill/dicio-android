@@ -1,0 +1,26 @@
+read_unread:
+  - leggi<mi?>? (i|gli)? (nuovi|ultimi)? messaggi (di|su)? fluffychat
+  - ci sono (nuovi)? messaggi su fluffychat
+  - controlla fluffychat
+
+read_from:
+  - leggi<mi?>? (i|l|gli)? (nuovi|ultimi|ultimo)? messaggi<o?> di .sender. su fluffychat
+  - cosa ha scritto .sender. su fluffychat
+
+play_voice:
+  - riproduci|ascolta|metti (il|l|lo)? (ultimo)? (messaggio)? vocale|audio (di|su)? fluffychat
+  - riproduci|ascolta (l|lo)? ultimo (messaggio)? vocale
+
+play_voice_from:
+  - riproduci|ascolta|metti (il|l)? (messaggio)? vocale|audio di .sender. (su fluffychat)?
+
+reply:
+  - rispondi a .sender. su fluffychat .message.
+  - scrivi a .sender. su fluffychat .message.
+  - manda un messaggio a .sender. su fluffychat .message.
+
+reply_last:
+  - rispondi su fluffychat .message.
+
+mark_read:
+  - segna come letti|letto (i messaggi|tutto)? su fluffychat

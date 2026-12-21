@@ -7,10 +7,11 @@ import org.stypox.dicio.util.getString
 
 class NavigationOutput(
     private val where: String?,
+    private val customSpeech: String? = null,
 ) : HeadlineSpeechSkillOutput {
-    override fun getSpeechOutput(ctx: SkillContext): String = if (where.isNullOrBlank()) {
-        ctx.getString(R.string.skill_navigation_specify_where)
-    } else {
-        ctx.getString(R.string.skill_navigation_navigating_to, where)
+    override fun getSpeechOutput(ctx: SkillContext): String = when {
+        customSpeech != null -> customSpeech
+        where.isNullOrBlank() -> ctx.getString(R.string.skill_navigation_specify_where)
+        else -> ctx.getString(R.string.skill_navigation_navigating_to, where)
     }
 }

@@ -12,7 +12,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,6 +51,8 @@ import org.stypox.dicio.ui.theme.AppTheme
 fun MainSettingsScreen(
     navigationIcon: @Composable () -> Unit,
     navigateToSkillSettings: () -> Unit,
+    navigateToDrivingHud: () -> Unit = {},
+    navigateToDrivingControlCenter: () -> Unit = {},
     viewModel: MainSettingsViewModel = hiltViewModel(),
 ) {
     Scaffold(
@@ -62,6 +66,8 @@ fun MainSettingsScreen(
     ) {
         MainSettingsScreen(
             navigateToSkillSettings = navigateToSkillSettings,
+            navigateToDrivingHud = navigateToDrivingHud,
+            navigateToDrivingControlCenter = navigateToDrivingControlCenter,
             viewModel = viewModel,
             modifier = Modifier.padding(it),
         )
@@ -73,6 +79,8 @@ private fun MainSettingsScreen(
     navigateToSkillSettings: () -> Unit,
     viewModel: MainSettingsViewModel,
     modifier: Modifier = Modifier,
+    navigateToDrivingHud: () -> Unit = {},
+    navigateToDrivingControlCenter: () -> Unit = {},
 ) {
     val settings by viewModel.settingsState.collectAsState()
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
@@ -118,6 +126,22 @@ private fun MainSettingsScreen(
                 modifier = Modifier
                     .clickable(onClick = navigateToSkillSettings)
                     .testTag("skill_settings_item")
+            )
+        }
+        item {
+            SettingsItem(
+                title = stringResource(R.string.driving_hud_title),
+                icon = Icons.Default.DirectionsCar,
+                description = stringResource(R.string.driving_control_center_summary),
+                modifier = Modifier.clickable(onClick = navigateToDrivingHud),
+            )
+        }
+        item {
+            SettingsItem(
+                title = stringResource(R.string.driving_control_center_title),
+                icon = Icons.Default.Tune,
+                description = stringResource(R.string.driving_control_center_summary),
+                modifier = Modifier.clickable(onClick = navigateToDrivingControlCenter),
             )
         }
 

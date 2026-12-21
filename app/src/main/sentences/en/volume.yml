@@ -1,0 +1,20 @@
+up:
+  - turn (the)? volume up
+  - volume up
+  - louder
+
+down:
+  - turn (the)? volume down
+  - volume down
+  - quieter
+
+mute:
+  - mute (the)? audio|volume|sound
+  - silence audio
+
+unmute:
+  - unmute (the)? audio|volume|sound
+
+set:
+  - set (the)? volume (to)? .level. (percent)?
+  - volume .level. (percent)?

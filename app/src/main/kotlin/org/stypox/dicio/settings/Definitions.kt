@@ -109,6 +109,18 @@ fun inputDevice() = ListSetting(
     description = stringResource(R.string.pref_input_method_summary),
     possibleValues = listOf(
         ListSetting.Value(
+            value = InputDevice.INPUT_DEVICE_SHERPA_PARAKEET,
+            name = stringResource(R.string.pref_input_method_sherpa_parakeet),
+            description = stringResource(R.string.pref_input_method_sherpa_parakeet_summary),
+            icon = Icons.Default.Mic,
+        ),
+        ListSetting.Value(
+            value = InputDevice.INPUT_DEVICE_SHERPA_FASTCONFORMER,
+            name = stringResource(R.string.pref_input_method_sherpa_fastconformer),
+            description = stringResource(R.string.pref_input_method_sherpa_fastconformer_summary),
+            icon = Icons.Default.Mic,
+        ),
+        ListSetting.Value(
             value = InputDevice.INPUT_DEVICE_VOSK,
             name = stringResource(R.string.pref_input_method_vosk),
             description = stringResource(R.string.pref_input_method_vosk_summary),
@@ -151,6 +163,16 @@ fun speechOutputDevice() = ListSetting(
     icon = Icons.Default.SpeakerPhone,
     description = stringResource(R.string.pref_speech_output_method_summary),
     possibleValues = listOf(
+        ListSetting.Value(
+            value = SpeechOutputDevice.SPEECH_OUTPUT_DEVICE_SHERPA_PIPER_PAOLA,
+            name = stringResource(R.string.pref_speech_output_method_piper_paola),
+            icon = Icons.Default.SpeakerPhone,
+        ),
+        ListSetting.Value(
+            value = SpeechOutputDevice.SPEECH_OUTPUT_DEVICE_SHERPA_PIPER_MIRO,
+            name = stringResource(R.string.pref_speech_output_method_piper_miro),
+            icon = Icons.Default.SpeakerPhone,
+        ),
         ListSetting.Value(
             value = SpeechOutputDevice.SPEECH_OUTPUT_DEVICE_ANDROID_TTS,
             name = stringResource(R.string.pref_speech_output_method_android),

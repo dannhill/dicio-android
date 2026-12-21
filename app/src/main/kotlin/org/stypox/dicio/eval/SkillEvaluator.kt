@@ -1,6 +1,7 @@
 package org.stypox.dicio.eval
 
 import android.util.Log
+import androidx.datastore.core.DataStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -9,16 +10,21 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.dicio.skill.skill.InteractionPlan
 import org.dicio.skill.skill.Permission
 import org.dicio.skill.skill.SkillOutput
+import org.stypox.dicio.ai.LocalLlmCommandRouter
 import org.stypox.dicio.di.SkillContextInternal
 import org.stypox.dicio.di.SttInputDeviceWrapper
+import org.stypox.dicio.io.adaptive.AdaptiveVoiceMemory
 import org.stypox.dicio.io.graphical.ErrorSkillOutput
 import org.stypox.dicio.io.graphical.MissingPermissionsSkillOutput
 import org.stypox.dicio.io.input.InputEvent
+import org.stypox.dicio.settings.datastore.UserSettings
+import org.stypox.dicio.skills.fallback.text.TextFallbackInfo
 import org.stypox.dicio.ui.home.Interaction
 import org.stypox.dicio.ui.home.InteractionLog
 import org.stypox.dicio.ui.home.PendingQuestion
@@ -38,6 +44,9 @@ class SkillEvaluatorImpl(
     private val skillContext: SkillContextInternal,
     private val skillHandler: SkillHandler,
     private val sttInputDevice: SttInputDeviceWrapper,
+    private val adaptiveVoiceMemory: AdaptiveVoiceMemory,
+    private val localLlmCommandRouter: LocalLlmCommandRouter,
+    private val dataStore: DataStore<UserSettings>,
 ) : SkillEvaluator {
 
     private val scope = CoroutineScope(Dispatchers.Default)
@@ -96,30 +105,42 @@ class SkillEvaluatorImpl(
     }
 
     private suspend fun evaluateMatchingSkill(utterances: List<String>) {
+        val adaptiveEnabled = try {
+            !dataStore.data.first().disableAdaptiveVoiceMemory
+        } catch (_: Throwable) {
+            true
+        }
+        val candidateInputs = adaptiveVoiceMemory.expandCandidates(utterances, enabled = adaptiveEnabled)
+
+        var matchedDeterministic = false
         val (chosenInput, chosenSkill) = try {
-            utterances.firstNotNullOfOrNull { input: String ->
+            candidateInputs.firstNotNullOfOrNull { input: String ->
                 skillContext.standardMatchHelper = MatchHelper(skillContext.parserFormatter, input)
                 skillRanker.getBest(skillContext, input)?.let { skillWithResult ->
+                    matchedDeterministic = true
                     Pair(input, skillWithResult)
                 }
-            } ?: Pair(utterances[0], skillRanker.getFallbackSkill(skillContext, utterances[0]))
+            } ?: Pair(candidateInputs.firstOrNull() ?: utterances[0], skillRanker.getFallbackSkill(skillContext, candidateInputs.firstOrNull() ?: utterances[0]))
         } catch (throwable: Throwable) {
             addErrorInteractionFromPending(throwable)
             return
         } finally {
-            // standardMatchHelper only needs to be set while calling score() on skills, so once
-            // all matching and scoring is done, free up the memory it uses (which may be
-            // significant since the purpose of MatchHelper is to cache information about the input)
             skillContext.standardMatchHelper = null
         }
+
+        if (adaptiveEnabled) {
+            if (matchedDeterministic) {
+                adaptiveVoiceMemory.recordSuccessfulUtterance(chosenInput)
+            } else {
+                adaptiveVoiceMemory.recordUnmatchedUtterance(utterances.firstOrNull() ?: chosenInput)
+            }
+        }
+
         val skillInfo = chosenSkill.skill.correspondingSkillInfo
 
         _state.value = _state.value.copy(
             pendingQuestion = PendingQuestion(
                 userInput = chosenInput,
-                // the skill ranker would have discarded all batches, if the chosen skill was not
-                // the continuation of the last interaction (since continuing an
-                // interaction/conversation is done through the stack of batches)
                 continuesLastInteraction = skillRanker.hasAnyBatches(),
                 skillBeingEvaluated = skillInfo,
             )
@@ -128,14 +149,19 @@ class SkillEvaluatorImpl(
         try {
             val permissions = skillInfo.neededPermissions
             if (permissions.isNotEmpty() && !permissionRequester(permissions)) {
-                // permissions were not granted, show message
                 addInteractionFromPending(MissingPermissionsSkillOutput(skillInfo))
                 return
             }
 
             skillContext.previousOutput =
                 _state.value.interactions.lastOrNull()?.questionsAnswers?.lastOrNull()?.answer
-            val output = chosenSkill.generateOutput(skillContext)
+
+            val llmRoutedOutput = if (!matchedDeterministic && skillInfo == TextFallbackInfo) {
+                localLlmCommandRouter.tryRoute(skillContext, utterances.firstOrNull() ?: chosenInput)
+            } else {
+                null
+            }
+            val output = llmRoutedOutput ?: chosenSkill.generateOutput(skillContext)
 
             val interactionPlan = output.getInteractionPlan(skillContext)
             addInteractionFromPending(output)
@@ -226,7 +252,17 @@ class SkillEvaluatorModule {
         skillContext: SkillContextInternal,
         skillHandler: SkillHandler,
         sttInputDevice: SttInputDeviceWrapper,
+        adaptiveVoiceMemory: AdaptiveVoiceMemory,
+        localLlmCommandRouter: LocalLlmCommandRouter,
+        dataStore: DataStore<UserSettings>,
     ): SkillEvaluator {
-        return SkillEvaluatorImpl(skillContext, skillHandler, sttInputDevice)
+        return SkillEvaluatorImpl(
+            skillContext,
+            skillHandler,
+            sttInputDevice,
+            adaptiveVoiceMemory,
+            localLlmCommandRouter,
+            dataStore,
+        )
     }
 }

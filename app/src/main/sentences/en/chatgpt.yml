@@ -1,0 +1,5 @@
+start_voice:
+  - (open|start|launch|call) chatgpt (voice|voice mode|call)?
+  - talk to chatgpt
+  - start a voice call with chatgpt
+  - chatgpt voice

@@ -8,9 +8,14 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import org.dicio.skill.context.SpeechOutputDevice
 import org.stypox.dicio.R
+import org.stypox.dicio.io.audio.AudioFocusHelper
 import java.util.Locale
 
-class AndroidTtsSpeechDevice(private var context: Context, locale: Locale) : SpeechOutputDevice {
+class AndroidTtsSpeechDevice(
+    private var context: Context,
+    locale: Locale,
+    private val audioFocusHelper: AudioFocusHelper? = null,
+) : SpeechOutputDevice {
     private var textToSpeech: TextToSpeech? = null
     private var initializedCorrectly = false
     private val runnablesWhenFinished: MutableList<Runnable> = ArrayList()
@@ -25,9 +30,12 @@ class AndroidTtsSpeechDevice(private var context: Context, locale: Locale) : Spe
                         initializedCorrectly = true
                         setOnUtteranceProgressListener(object :
                             UtteranceProgressListener() {
-                            override fun onStart(utteranceId: String) {}
+                            override fun onStart(utteranceId: String) {
+                                audioFocusHelper?.requestTtsDuckFocus()
+                            }
                             override fun onDone(utteranceId: String) {
                                 if ("dicio_$lastUtteranceId" == utteranceId) {
+                                    audioFocusHelper?.abandonFocus()
                                     // run only when the last enqueued utterance is finished
                                     for (runnable in runnablesWhenFinished) {
                                         runnable.run()
@@ -39,6 +47,7 @@ class AndroidTtsSpeechDevice(private var context: Context, locale: Locale) : Spe
                             @Suppress("OVERRIDE_DEPRECATION")
                             @Deprecated("")
                             override fun onError(utteranceId: String) {
+                                audioFocusHelper?.abandonFocus()
                             }
                         })
                     } else {
@@ -67,6 +76,7 @@ class AndroidTtsSpeechDevice(private var context: Context, locale: Locale) : Spe
 
     override fun stopSpeaking() {
         textToSpeech?.stop()
+        audioFocusHelper?.abandonFocus()
     }
 
     override val isSpeaking: Boolean
@@ -81,6 +91,7 @@ class AndroidTtsSpeechDevice(private var context: Context, locale: Locale) : Spe
     }
 
     override fun cleanup() {
+        audioFocusHelper?.abandonFocus()
         textToSpeech?.apply {
             shutdown()
             textToSpeech = null

@@ -37,6 +37,24 @@ skills:
           - id: where
             type: string
 
+  - id: maps_driving
+    specificity: high
+    sentences:
+      - id: avoid_tolls
+        captures:
+          - id: where
+            type: string
+      - id: search_nearby
+        captures:
+          - id: what
+            type: string
+      - id: save_place
+        captures:
+          - id: alias
+            type: string
+          - id: address
+            type: string
+
   - id: media
     specificity: high
     sentences:
@@ -56,14 +74,116 @@ skills:
         captures:
           - id: query
             type: string
+      - id: enqueue_search
+        captures:
+          - id: query
+            type: string
       - id: open_subscriptions
       - id: play_subscriptions
       - id: listen_subscriptions
       - id: refresh_subscriptions
       - id: skip
+      - id: previous
       - id: rewind
+      - id: seek_forward
+        captures:
+          - id: duration
+            type: duration
+      - id: seek_backward
+        captures:
+          - id: duration
+            type: duration
+      - id: restart
+      - id: now_playing
+      - id: set_speed
+        captures:
+          - id: speed
+            type: string
+      - id: change_play_mode
+      - id: close_player
       - id: pause
       - id: resume
+
+  - id: fluffychat
+    specificity: high
+    sentences:
+      - id: read_unread
+      - id: read_from
+        captures:
+          - id: sender
+            type: string
+      - id: play_voice
+      - id: play_voice_from
+        captures:
+          - id: sender
+            type: string
+      - id: reply
+        captures:
+          - id: sender
+            type: string
+          - id: message
+            type: string
+      - id: reply_last
+        captures:
+          - id: message
+            type: string
+      - id: mark_read
+
+  - id: chatgpt
+    specificity: high
+    sentences:
+      - id: start_voice
+
+  - id: volume
+    specificity: high
+    sentences:
+      - id: up
+      - id: down
+      - id: mute
+      - id: unmute
+      - id: set
+        captures:
+          - id: level
+            type: string
+
+  - id: driving
+    specificity: high
+    sentences:
+      - id: battery
+      - id: add_note
+        captures:
+          - id: text
+            type: string
+      - id: read_notes
+      - id: clear_notes
+      - id: teach_alias
+        captures:
+          - id: spoken
+            type: string
+          - id: intended
+            type: string
+      - id: open_driving_mode
+
+  - id: screen
+    specificity: medium
+    sentences:
+      - id: click
+        captures:
+          - id: target
+            type: string
+      - id: scroll_down
+      - id: scroll_up
+      - id: go_back
+      - id: go_home
+      - id: read_screen
+      - id: type_text
+        captures:
+          - id: text
+            type: string
+      - id: pilot_goal
+        captures:
+          - id: goal
+            type: string
 
   - id: joke
     specificity: high
